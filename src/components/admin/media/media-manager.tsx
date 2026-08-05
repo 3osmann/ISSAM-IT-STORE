@@ -1,9 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useTransition, useState } from "react";
+import { useRef, useTransition, useState } from "react";
 import { toast } from "sonner";
-import { Copy, Image as ImageIcon, Link2, Loader2, Plus, Trash2 } from "lucide-react";
+import { Copy, Image as ImageIcon, Link2, Loader2, Plus, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -17,6 +17,8 @@ export function MediaManager({ assets }: { assets: Row[] }) {
   const [pending, startTransition] = useTransition();
   const [url, setUrl] = useState("");
   const [name, setName] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   function add() {
     if (!url.trim()) return toast.error("Image URL is required");
@@ -29,6 +31,26 @@ export function MediaManager({ assets }: { assets: Row[] }) {
         router.refresh();
       } else toast.error("Failed to add asset");
     });
+  }
+
+  async function upload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/upload", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || "Upload failed");
+      toast.success("Image uploaded");
+      router.refresh();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Upload failed");
+    } finally {
+      setUploading(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
   }
 
   function del(id: string) {
@@ -51,7 +73,7 @@ export function MediaManager({ assets }: { assets: Row[] }) {
           <h2 className="flex items-center gap-2 font-heading text-base font-bold">
             <ImageIcon className="h-4 w-4 text-primary" /> Add Media
           </h2>
-          <div className="grid gap-4 sm:grid-cols-[1fr_1fr_auto]">
+          <div className="grid gap-4 sm:grid-cols-[1fr_1fr_auto_auto]">
             <div className="space-y-2">
               <Label>Image URL</Label>
               <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…/image.jpg" />
@@ -64,6 +86,18 @@ export function MediaManager({ assets }: { assets: Row[] }) {
               <Button onClick={add} disabled={pending}>
                 {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} Add
               </Button>
+            </div>
+            <div className="flex items-end">
+              <Button variant="outline" onClick={() => fileRef.current?.click()} disabled={uploading}>
+                {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />} Upload
+              </Button>
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif,image/avif"
+                className="hidden"
+                onChange={upload}
+              />
             </div>
           </div>
         </CardContent>

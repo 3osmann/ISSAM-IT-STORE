@@ -34,6 +34,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { updateSettingsSection, saveMenuItems, updateAnnouncement, deleteAnnouncement, createAnnouncement } from "@/actions/admin";
+import { ImageUpload } from "@/components/admin/settings/image-upload";
 import { cn } from "@/lib/utils";
 
 type MenuRow = { id: string; label: string; url: string; icon: string | null; location: string; isActive: boolean; sortOrder: number; parentId: string | null };
@@ -189,12 +190,32 @@ function SiteSettings({ settings }: { settings: Record<string, unknown> }) {
       <TextField label="Store name" value={form.name} onChange={set("name")} full />
       <TextField label="Tagline" value={form.tagline} onChange={set("tagline")} full />
       <TextField label="Description" value={form.description} onChange={set("description")} full />
-      <TextField label="Logo URL" value={form.logo} onChange={set("logo")} />
-      <TextField label="Logo URL (dark mode)" value={form.logoDark} onChange={set("logoDark")} />
-      <TextField label="Favicon URL" value={form.favicon} onChange={set("favicon")} />
+      <ImageUpload
+        label="Logo (light mode)"
+        value={form.logo}
+        onChange={set("logo")}
+        hint="Shown in light theme. Paste a URL or upload a local image."
+      />
+      <ImageUpload
+        label="Logo (dark mode)"
+        value={form.logoDark}
+        onChange={set("logoDark")}
+        hint="Shown in dark theme. Leave empty to reuse the light logo."
+      />
+      <ImageUpload
+        label="Favicon"
+        value={form.favicon}
+        onChange={set("favicon")}
+        hint="Small icon, usually a .png or .svg square."
+      />
       <TextField label="SEO Meta Title" value={form.metaTitle} onChange={set("metaTitle")} full />
       <TextField label="SEO Meta Description" value={form.metaDescription} onChange={set("metaDescription")} full />
-      <TextField label="OG Image URL" value={form.ogImage} onChange={set("ogImage")} />
+      <ImageUpload
+        label="OG Image"
+        value={form.ogImage}
+        onChange={set("ogImage")}
+        hint="Shared image for social links (1200×630 recommended)."
+      />
     </Section>
   );
 }

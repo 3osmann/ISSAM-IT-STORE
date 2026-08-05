@@ -70,7 +70,7 @@ export default async function RootLayout({
   if (maintenance?.enabled) {
     return (
       <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} suppressHydrationWarning>
-        <body className={`${inter.variable} ${sora.variable} font-sans`}>
+        <body className={`${inter.variable} ${sora.variable} font-sans`} suppressHydrationWarning>
           <div className="flex min-h-screen items-center justify-center bg-background p-8 text-center">
             <div className="glass-card max-w-md p-10">
               <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-accent text-3xl">🔧</div>
@@ -92,7 +92,7 @@ export default async function RootLayout({
           }}
         />
       </head>
-      <body className="font-sans">
+      <body className="font-sans" suppressHydrationWarning>
         <NextAuthProvider>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
             <LocaleProvider locale={locale} dict={dict}>
