@@ -622,6 +622,7 @@ model MediaAsset {
   width     Int?
   height    Int?
   alt       String?
+  data      String?  // base64 payload for DB-backed uploads (serverless-safe)
   createdAt DateTime @default(now())
 }
 

@@ -1,10 +1,8 @@
 import { NextResponse } from "next/server";
-import { mkdir, writeFile } from "fs/promises";
-import path from "path";
 import { getCurrentUser } from "@/lib/server";
 import { prisma } from "@/lib/prisma";
 
-const MAX_SIZE = 5 * 1024 * 1024; // 5 MB
+const MAX_SIZE = 3 * 1024 * 1024; // 3 MB (safe under Vercel's request body limit)
 const ALLOWED_TYPES = new Set([
   "image/png",
   "image/jpeg",
@@ -16,7 +14,8 @@ const ALLOWED_TYPES = new Set([
 
 /**
  * POST /api/upload — upload a local image (admin only).
- * Saves the file into public/uploads and registers a MediaAsset row.
+ * Serverless-safe: stores the payload in the database (Neon) and
+ * serves it through /api/media/[id], so it works on Vercel too.
  */
 export async function POST(req: Request) {
   const user = await getCurrentUser();
@@ -28,28 +27,23 @@ export async function POST(req: Request) {
   const file = form.get("file");
   if (!(file instanceof File)) return NextResponse.json({ error: "No file provided" }, { status: 400 });
   if (!ALLOWED_TYPES.has(file.type)) return NextResponse.json({ error: "Unsupported file type" }, { status: 400 });
-  if (file.size > MAX_SIZE) return NextResponse.json({ error: "File too large (max 5MB)" }, { status: 400 });
+  if (file.size > MAX_SIZE) return NextResponse.json({ error: "File too large (max 3MB)" }, { status: 400 });
 
   try {
     const bytes = Buffer.from(await file.arrayBuffer());
-    const ext = (file.name.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g, "");
-    const name = `${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
-    const dir = path.join(process.cwd(), "public", "uploads");
-    await mkdir(dir, { recursive: true });
-    await writeFile(path.join(dir, name), bytes);
-
-    const url = `/uploads/${name}`;
-    await prisma.mediaAsset.create({
+    const asset = await prisma.mediaAsset.create({
       data: {
         name: file.name.replace(/\.[^.]+$/, "") || "upload",
-        url,
+        url: "",
         type: "image",
         mime: file.type,
         size: file.size,
+        data: bytes.toString("base64"),
       },
     });
+    await prisma.mediaAsset.update({ where: { id: asset.id }, data: { url: `/api/media/${asset.id}` } });
 
-    return NextResponse.json({ ok: true, url, name: file.name });
+    return NextResponse.json({ ok: true, url: `/api/media/${asset.id}`, name: file.name });
   } catch {
     return NextResponse.json({ error: "Upload failed" }, { status: 500 });
   }

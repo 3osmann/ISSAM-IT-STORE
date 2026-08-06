@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
@@ -8,8 +7,14 @@ export function Logo({ logo, logoDark, name, className }: { logo?: string | null
   if (logo || logoDark) {
     return (
       <Link href="/" className={cn("flex items-center gap-2", className)}>
-        <Image src={logo ?? logoDark ?? ""} alt={name} width={160} height={40} className="hidden h-9 w-auto dark:hidden" priority />
-        {logoDark && <Image src={logoDark} alt={name} width={160} height={40} className="hidden h-9 w-auto dark:block" priority />}
+        {/* Light logo — visible in light mode, hidden in dark mode */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={logo ?? logoDark ?? ""} alt={name} className="h-9 w-auto object-contain dark:hidden" />
+        {/* Dark logo — visible in dark mode only (falls back to light logo) */}
+        {logoDark && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={logoDark} alt={name} className="hidden h-9 w-auto object-contain dark:block" />
+        )}
       </Link>
     );
   }
