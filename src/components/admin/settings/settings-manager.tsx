@@ -155,11 +155,15 @@ function BoolField({ label, value, onChange, full }: { label: string; value: boo
 function SiteSettings({ settings }: { settings: Record<string, unknown> }) {
   const site = (settings.site ?? {}) as Record<string, unknown>;
   const seo = (settings.seo ?? {}) as Record<string, unknown>;
+  const savedLogo = (site.logo as string) ?? "";
+  const savedLogoDark = (site.logoDark as string) ?? "";
+  const restoreLogo = (site.previousLogo as string) ?? savedLogo;
+  const restoreLogoDark = (site.previousLogoDark as string) ?? savedLogoDark;
   const [form, setForm] = useState({
     name: String(site.name ?? ""),
     tagline: String(site.tagline ?? ""),
-    logo: (site.logo as string) ?? "",
-    logoDark: (site.logoDark as string) ?? "",
+    logo: savedLogo,
+    logoDark: savedLogoDark,
     favicon: (site.favicon as string) ?? "",
     description: String(site.description ?? ""),
     metaTitle: String(seo.metaTitle ?? ""),
@@ -195,12 +199,16 @@ function SiteSettings({ settings }: { settings: Record<string, unknown> }) {
         value={form.logo}
         onChange={set("logo")}
         hint="Shown in light theme. Paste a URL or upload a local image."
+        onRevert={() => setForm({ ...form, logo: restoreLogo })}
+        showRevert={Boolean(restoreLogo) && form.logo !== restoreLogo}
       />
       <ImageUpload
         label="Logo (dark mode)"
         value={form.logoDark}
         onChange={set("logoDark")}
         hint="Shown in dark theme. Leave empty to reuse the light logo."
+        onRevert={() => setForm({ ...form, logoDark: restoreLogoDark })}
+        showRevert={Boolean(restoreLogoDark) && form.logoDark !== restoreLogoDark}
       />
       <ImageUpload
         label="Favicon"

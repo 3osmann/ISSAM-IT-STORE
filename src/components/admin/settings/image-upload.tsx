@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { ImagePlus, Loader2, Trash2, Upload } from "lucide-react";
+import { History, ImagePlus, Loader2, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,12 +16,16 @@ export function ImageUpload({
   onChange,
   hint,
   className,
+  onRevert,
+  showRevert = false,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   hint?: string;
   className?: string;
+  onRevert?: () => void;
+  showRevert?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -90,6 +94,11 @@ export function ImageUpload({
             onChange={onFile}
           />
           {hint && <p className="text-[11px] text-muted-foreground">{hint}</p>}
+          {showRevert && onRevert && (
+            <Button type="button" variant="outline" size="sm" onClick={onRevert} title="Return to the old logo">
+              <History className="h-3.5 w-3.5" /> Return to old logo
+            </Button>
+          )}
         </div>
       </div>
     </div>

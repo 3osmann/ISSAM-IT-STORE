@@ -14,7 +14,7 @@ import {
   testimonialSchema,
   faqSchema,
 } from "@/lib/validations";
-import { updateSetting, getSettings } from "@/lib/settings";
+import { updateSetting, getSettings, getSetting } from "@/lib/settings";
 import { updateOrderStatus } from "@/lib/orders";
 import { slugify } from "@/lib/utils";
 
@@ -246,6 +246,12 @@ export async function updateOrderStatusAction(orderId: string, status: OrderStat
 export async function updateSettingsSection(key: string, value: unknown): Promise<{ ok: boolean; message?: string }> {
   await assertAdmin();
   try {
+    // Keep a backup of the previous logos so the admin can restore them later.
+    if (key === "site" && typeof value === "object" && value !== null) {
+      const current = await getSetting<{ logo?: string | null; logoDark?: string | null }>("site");
+      (value as Record<string, unknown>).previousLogo = current.logo ?? null;
+      (value as Record<string, unknown>).previousLogoDark = current.logoDark ?? null;
+    }
     await updateSetting(key, value);
     revalidatePath("/admin/settings");
     return { ok: true };
