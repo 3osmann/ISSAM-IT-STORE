@@ -6,6 +6,7 @@ import { getDictionary } from "@/lib/i18n";
 import { resolveLocale } from "@/lib/server";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { ThemeSettingsProvider } from "@/components/providers/theme-settings-provider";
+import { MaintenanceGate } from "@/components/layout/maintenance-gate";
 import { LocaleProvider } from "@/components/providers/locale-provider";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { NextAuthProvider } from "@/components/providers/session-provider";
@@ -66,22 +67,8 @@ export default async function RootLayout({
   const site = settings.site as { name?: string; description?: string };
   const theme = settings.theme as ClientThemeSettings;
   const maintenance = settings.maintenance as { enabled?: boolean; message?: string };
-
-  if (maintenance?.enabled) {
-    return (
-      <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} suppressHydrationWarning>
-        <body className={`${inter.variable} ${sora.variable} font-sans`} suppressHydrationWarning>
-          <div className="flex min-h-screen items-center justify-center bg-background p-8 text-center">
-            <div className="glass-card max-w-md p-10">
-              <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-accent text-3xl">🔧</div>
-              <h1 className="font-heading text-2xl font-bold">{site.name || APP_NAME}</h1>
-              <p className="mt-3 text-muted-foreground">{maintenance.message || dict.errors.maintenance}</p>
-            </div>
-          </div>
-        </body>
-      </html>
-    );
-  }
+  const maintenanceMessage = maintenance?.message || dict.errors.maintenance;
+  const siteName = site.name || APP_NAME;
 
   return (
     <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} suppressHydrationWarning className={inter.variable + " " + sora.variable}>
@@ -102,7 +89,9 @@ export default async function RootLayout({
                     <CompareProvider>
                       <SettingsProvider>
                         <ThemeSettingsProvider settings={theme} />
-                        {children}
+                        <MaintenanceGate enabled={Boolean(maintenance?.enabled)} message={maintenanceMessage} siteName={siteName}>
+                          {children}
+                        </MaintenanceGate>
                         <Toaster />
                       </SettingsProvider>
                     </CompareProvider>
