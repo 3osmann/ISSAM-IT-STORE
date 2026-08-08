@@ -4,7 +4,8 @@ import { motion } from "framer-motion";
 import { ArrowRight, BadgeCheck, Play, Sparkles, Zap } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { fadeUp, staggerContainer, staggerItem } from "@/components/motion/primitives";
+import { useProductAnimation } from "@/hooks/useProductAnimation";
+import { staggerContainerVariants, staggerItemVariants, springTransition } from "@/lib/animations/variants";
 import { Button } from "@/components/ui/button";
 import { useLocale } from "@/components/providers/locale-provider";
 
@@ -26,7 +27,11 @@ const fallback = {
 
 export function HeroSection({ data, locale }: { data?: HeroData; locale: string }) {
   const { t } = useLocale();
+  const { settings, reduced, features } = useProductAnimation();
   const hero = { ...fallback, ...(data || {}) };
+
+  const container = staggerContainerVariants(settings, { reduced });
+  const item = staggerItemVariants(settings, { reduced });
 
   return (
     <section className="relative overflow-hidden">
@@ -36,23 +41,23 @@ export function HeroSection({ data, locale }: { data?: HeroData; locale: string 
       <div className="absolute -right-32 bottom-0 -z-10 h-96 w-96 rounded-full bg-accent/20 blur-[120px]" />
 
       <div className="container-tight grid items-center gap-10 py-16 lg:grid-cols-2 lg:py-24">
-        <motion.div variants={staggerContainer} initial="hidden" animate="visible" className="text-center lg:text-start">
-          <motion.div variants={staggerItem} className="mx-auto mb-6 inline-flex items-center gap-2 rounded-full border bg-background/60 px-4 py-1.5 text-xs font-semibold backdrop-blur lg:mx-0">
+        <motion.div variants={container} initial="hidden" animate="visible" className="text-center lg:text-start">
+          <motion.div variants={item} className="mx-auto mb-6 inline-flex items-center gap-2 rounded-full border bg-background/60 px-4 py-1.5 text-xs font-semibold backdrop-blur lg:mx-0">
             <Sparkles className="h-3.5 w-3.5 text-primary" />
             {locale === "ar" ? "متجر التقنية رقم 1 في المنطقة" : locale === "fr" ? "La boutique tech #1 de la région" : "The #1 tech store in the region"}
             <BadgeCheck className="h-3.5 w-3.5 text-success" />
           </motion.div>
 
-          <motion.h1 variants={staggerItem} className="font-heading text-4xl font-black leading-[1.1] tracking-tight sm:text-5xl xl:text-6xl">
+          <motion.h1 variants={item} className="font-heading text-4xl font-black leading-[1.1] tracking-tight sm:text-5xl xl:text-6xl">
             {hero.title}
             <span className="text-gradient block pt-2">Premium IT Store.</span>
           </motion.h1>
 
-          <motion.p variants={staggerItem} className="mx-auto mt-6 max-w-xl text-base text-muted-foreground sm:text-lg lg:mx-0">
+          <motion.p variants={item} className="mx-auto mt-6 max-w-xl text-base text-muted-foreground sm:text-lg lg:mx-0">
             {hero.subtitle}
           </motion.p>
 
-          <motion.div variants={staggerItem} className="mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+          <motion.div variants={item} className="mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
             <Link href={hero.cta?.url || "/products"}>
               <Button size="lg" className="gap-2">
                 {hero.cta?.label || t("hero.cta")}
@@ -67,7 +72,7 @@ export function HeroSection({ data, locale }: { data?: HeroData; locale: string 
             </Link>
           </motion.div>
 
-          <motion.div variants={staggerItem} className="mt-10 flex items-center justify-center gap-8 lg:justify-start">
+          <motion.div variants={item} className="mt-10 flex items-center justify-center gap-8 lg:justify-start">
             {[
               { value: "50K+", label: "Happy customers" },
               { value: "500+", label: "Products" },
@@ -82,11 +87,20 @@ export function HeroSection({ data, locale }: { data?: HeroData; locale: string 
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, scale: 0.92, rotate: 2 }}
-          animate={{ opacity: 1, scale: 1, rotate: 0 }}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          initial={features.entrance ? { opacity: 0, scale: 0.92, rotate: reduced ? 0 : 2 } : false}
+          animate={features.entrance ? { opacity: 1, scale: 1, rotate: 0 } : undefined}
+          transition={springTransition(settings, { reduced })}
           className="relative mx-auto w-full max-w-md lg:max-w-none"
         >
+          <motion.div
+            animate={
+              features.floating || features.rotation
+                ? { y: features.floating ? [0, -10, 0] : 0, rotateY: features.rotation ? [-4, 4, -4] : 0 }
+                : undefined
+            }
+            transition={{ repeat: Infinity, duration: 7, ease: "easeInOut" }}
+            style={{ transformStyle: "preserve-3d" }}
+          >
           <div className="glass-card relative overflow-hidden rounded-3xl p-3">
             {hero.image ? (
               <Image
@@ -125,6 +139,7 @@ export function HeroSection({ data, locale }: { data?: HeroData; locale: string 
               </div>
             </motion.div>
           </div>
+          </motion.div>
         </motion.div>
       </div>
 

@@ -8,7 +8,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { RowSkeleton } from "@/components/animations/skeleton";
 import { useT } from "@/components/providers/locale-provider";
+import { useProductAnimation } from "@/hooks/useProductAnimation";
 import { formatCurrency } from "@/lib/utils";
 
 type SearchResult = {
@@ -22,6 +24,7 @@ type SearchResult = {
 
 export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
   const t = useT();
+  const { settings, features } = useProductAnimation();
   const [query, setQuery] = useState("");
   const deferred = useDeferredValue(query);
 
@@ -79,13 +82,7 @@ export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChan
           {isFetching && (
             <div className="space-y-2 p-2">
               {[0, 1, 2].map((i) => (
-                <div key={i} className="flex items-center gap-3 rounded-xl p-2">
-                  <div className="h-14 w-14 shrink-0 animate-pulse rounded-lg bg-muted" />
-                  <div className="flex-1 space-y-2">
-                    <div className="h-3 w-2/3 animate-pulse rounded bg-muted" />
-                    <div className="h-3 w-1/3 animate-pulse rounded bg-muted" />
-                  </div>
-                </div>
+                <RowSkeleton key={i} />
               ))}
             </div>
           )}
@@ -94,21 +91,30 @@ export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChan
             <div className="p-6 text-center text-sm text-muted-foreground">No results for “{query}”</div>
           )}
 
-          {data?.map((p) => (
-            <Link
-              key={p.id}
-              href={`/product/${p.slug}`}
-              onClick={() => onOpenChange(false)}
-              className="flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-muted/60"
-            >
-              <Image src={p.image || "/placeholder.png"} alt={p.name} width={56} height={56} className="h-14 w-14 shrink-0 rounded-lg object-cover" />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">{p.name}</p>
-                <p className="text-xs text-muted-foreground">{p.categoryName}</p>
-              </div>
-              <span className="shrink-0 font-semibold text-primary">{formatCurrency(p.price)}</span>
-            </Link>
-          ))}
+          <AnimatePresence initial={false}>
+            {data?.map((p, i) => (
+              <motion.div
+                key={p.id}
+                initial={features.search ? { opacity: 0, y: 12, scale: 0.98 } : false}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, transition: { duration: 0.12 } }}
+                transition={features.search ? { type: "spring", stiffness: settings.springStiffness, damping: settings.springDamping, delay: i * settings.staggerDelay } : undefined}
+              >
+                <Link
+                  href={`/product/${p.slug}`}
+                  onClick={() => onOpenChange(false)}
+                  className="flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-muted/60"
+                >
+                  <Image src={p.image || "/placeholder.png"} alt={p.name} width={56} height={56} className="h-14 w-14 shrink-0 rounded-lg object-cover" />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium">{p.name}</p>
+                    <p className="text-xs text-muted-foreground">{p.categoryName}</p>
+                  </div>
+                  <span className="shrink-0 font-semibold text-primary">{formatCurrency(p.price)}</span>
+                </Link>
+              </motion.div>
+            ))}
+          </AnimatePresence>
 
           {data && data.length > 0 && (
             <Link

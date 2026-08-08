@@ -100,6 +100,7 @@ const fr: Dictionary = {
     availability: "Disponibilité",
     inStockNow: "En stock",
     preview: "Aperçu rapide",
+    flashEndsIn: "L'offre flash se termine",
     zoom: "Zoom",
     reviewsAverage: "Basé sur {count} avis",
     verifiedPurchase: "Achat vérifié",

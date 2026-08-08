@@ -1,16 +1,18 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { GitCompareArrows, Heart, Minus, Plus, ShoppingBag, Truck, ShieldCheck, RotateCcw, Zap } from "lucide-react";
+import { GitCompareArrows, Heart, Minus, Plus, RotateCcw, ShieldCheck, ShoppingBag, Truck, Zap } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { toast } from "sonner";
 import { useCart } from "@/components/providers/cart-provider";
 import { useWishlist } from "@/components/providers/wishlist-provider";
 import { useCompare } from "@/components/providers/compare-provider";
 import { useT } from "@/components/providers/locale-provider";
+import { useProductAnimation } from "@/hooks/useProductAnimation";
+import { AnimatedPrice } from "@/components/animations/animated-price";
+import { AnimatedBadge } from "@/components/animations/animated-badge";
+import { WishlistHeart } from "@/components/animations/wishlist-animation";
 import { Button } from "@/components/ui/button";
-import { Price } from "@/components/store/price";
 import { Rating } from "@/components/store/rating";
 import { CountdownTimer } from "@/components/store/countdown-timer";
 import { cn } from "@/lib/utils";
@@ -39,12 +41,14 @@ export function ProductBuyBox({ product }: { product: BuyBoxProduct }) {
   const wishlist = useWishlist();
   const compare = useCompare();
   const t = useT();
+  const { settings, reduced, features } = useProductAnimation();
   const [qty, setQty] = useState(1);
   const [variant, setVariant] = useState(product.variants[0]?.id ?? null);
 
   const activeVariant = product.variants.find((v) => v.id === variant);
   const effectivePrice = activeVariant?.price ?? product.flashDealPrice ?? product.price;
   const outOfStock = product.stock <= 0;
+  const lowStock = !outOfStock && product.stock <= 5;
 
   function addToCart() {
     addItem({
@@ -60,8 +64,15 @@ export function ProductBuyBox({ product }: { product: BuyBoxProduct }) {
     });
   }
 
+  const entrance = features.entrance;
+
   return (
-    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="space-y-5">
+    <motion.div
+      initial={entrance ? { opacity: 0, y: reduced ? 0 : 24 * settings.intensity, scale: 0.98 } : false}
+      animate={entrance ? { opacity: 1, y: 0, scale: 1 } : undefined}
+      transition={entrance ? { type: "spring", stiffness: settings.springStiffness, damping: settings.springDamping, delay: settings.delay } : undefined}
+      className="space-y-5"
+    >
       {product.brand && <p className="text-sm font-medium text-primary">{product.brand}</p>}
 
       <h1 className="font-heading text-2xl font-bold leading-tight tracking-tight sm:text-3xl">{product.name}</h1>
@@ -73,25 +84,31 @@ export function ProductBuyBox({ product }: { product: BuyBoxProduct }) {
       </div>
 
       <div className="flex items-end justify-between gap-4">
-        <Price price={product.price} compareAtPrice={product.compareAtPrice} flashPrice={product.flashDealPrice} size="lg" />
+        <AnimatedPrice price={product.price} compareAtPrice={product.compareAtPrice} flashPrice={product.flashDealPrice} size="lg" />
         {product.flashDealEndsAt && (
-          <div className="flex flex-col items-end gap-1">
-            <span className="flex items-center gap-1 text-xs font-semibold text-rose-500">
-              <Zap className="h-3.5 w-3.5" /> Flash deal ends in
-            </span>
-            <CountdownTimer target={product.flashDealEndsAt} />
-          </div>
+          <AnimatedBadge kind="pulse">
+            <div className="flex flex-col items-end gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 dark:border-rose-500/30 dark:bg-rose-500/10">
+              <span className="flex items-center gap-1 text-xs font-semibold text-rose-500">
+                <Zap className="h-3.5 w-3.5" /> {t("product.flashEndsIn")}
+              </span>
+              <CountdownTimer target={product.flashDealEndsAt} />
+            </div>
+          </AnimatedBadge>
         )}
       </div>
 
       {/* Variants */}
       {product.variants.length > 1 && (
         <div>
-          <p className="mb-2 text-sm font-medium">{t("common.quantity") === "Quantity" ? "Variant" : "Variant"} — {activeVariant?.name}</p>
+          <p className="mb-2 text-sm font-medium">
+            {t("common.quantity") === "Quantity" ? "Variant" : "Variant"} — {activeVariant?.name}
+          </p>
           <div className="flex flex-wrap gap-2">
             {product.variants.map((v) => (
-              <button
+              <motion.button
                 key={v.id}
+                layout
+                whileTap={{ scale: 0.95 }}
                 onClick={() => setVariant(v.id)}
                 className={cn(
                   "rounded-xl border px-4 py-2 text-sm font-medium transition-all",
@@ -99,7 +116,7 @@ export function ProductBuyBox({ product }: { product: BuyBoxProduct }) {
                 )}
               >
                 {v.name}
-              </button>
+              </motion.button>
             ))}
           </div>
         </div>
@@ -109,11 +126,22 @@ export function ProductBuyBox({ product }: { product: BuyBoxProduct }) {
       <div className="flex items-center gap-2 text-sm">
         {outOfStock ? (
           <span className="font-semibold text-destructive">{t("common.outOfStock")}</span>
-        ) : product.stock <= 5 ? (
-          <span className="font-semibold text-warning">{t("common.lowStock", { count: product.stock })}</span>
+        ) : lowStock ? (
+          <span className="flex items-center gap-1.5 font-semibold text-warning">
+            <motion.span
+              className="inline-block h-2 w-2 rounded-full bg-warning"
+              animate={features.lowStock ? { scale: [1, 1.6, 1], opacity: [1, 0.5, 1] } : undefined}
+              transition={{ repeat: Infinity, duration: 1.4, ease: "easeInOut" }}
+            />
+            {t("common.lowStock", { count: product.stock })}
+          </span>
         ) : (
           <span className="font-semibold text-success">
-            <span className="mr-1.5 inline-block h-2 w-2 animate-pulse rounded-full bg-success" />
+            <motion.span
+              className="mr-1.5 inline-block h-2 w-2 rounded-full bg-success"
+              animate={features.lowStock ? { scale: [1, 1.4, 1] } : undefined}
+              transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
+            />
             {t("product.inStockNow")}
           </span>
         )}
@@ -125,7 +153,9 @@ export function ProductBuyBox({ product }: { product: BuyBoxProduct }) {
           <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="p-3 hover:text-primary" aria-label="Decrease">
             <Minus className="h-4 w-4" />
           </button>
-          <span className="w-10 text-center font-semibold">{qty}</span>
+          <motion.span key={qty} initial={features.price ? { scale: 1.3 } : false} animate={{ scale: 1 }} className="w-10 text-center font-semibold">
+            {qty}
+          </motion.span>
           <button onClick={() => setQty((q) => Math.min(product.stock || 99, q + 1))} className="p-3 hover:text-primary" aria-label="Increase">
             <Plus className="h-4 w-4" />
           </button>
@@ -146,17 +176,27 @@ export function ProductBuyBox({ product }: { product: BuyBoxProduct }) {
       </div>
 
       <div className="flex gap-2">
-        <Button variant="outline" className="flex-1" disabled={outOfStock} onClick={() => { addToCart(); }}>
-          <Zap className="h-4 w-4 text-amber-500" />
-          <Link href="/checkout">{t("common.buyNow")}</Link>
+        <Button variant="outline" className="flex-1" disabled={outOfStock} onClick={addToCart} asChild>
+          <Link href="/checkout">
+            <Zap className="h-4 w-4 text-amber-500" />
+            {t("common.buyNow")}
+          </Link>
         </Button>
       </div>
 
       <div className="flex gap-2">
-        <Button variant="ghost" className={cn("flex-1", wishlist.has(product.id) && "text-rose-500")} onClick={() => wishlist.toggle(product.id)}>
+        <WishlistHeart
+          active={wishlist.has(product.id)}
+          onToggle={() => wishlist.toggle(product.id)}
+          ariaLabel={wishlist.has(product.id) ? t("product.wishlistRemove") : t("product.wishlistAdd")}
+          className={cn(
+            "flex-1 items-center justify-center gap-2 rounded-xl text-sm font-medium transition-colors hover:bg-muted",
+            wishlist.has(product.id) && "text-rose-500"
+          )}
+        >
           <Heart className={cn("h-4 w-4", wishlist.has(product.id) && "fill-rose-500 text-rose-500")} />
           {wishlist.has(product.id) ? t("product.wishlistRemove") : t("product.wishlistAdd")}
-        </Button>
+        </WishlistHeart>
         <Button variant="ghost" className={cn("flex-1", compare.has(product.id) && "text-primary")} onClick={() => compare.toggle(product.id)}>
           <GitCompareArrows className="h-4 w-4" />
           {compare.has(product.id) ? t("product.removeFromCompare") : t("product.compareAdd")}

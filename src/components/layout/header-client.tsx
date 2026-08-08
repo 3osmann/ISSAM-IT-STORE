@@ -23,6 +23,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useCart } from "@/components/providers/cart-provider";
 import { useWishlist } from "@/components/providers/wishlist-provider";
 import { useLocale } from "@/components/providers/locale-provider";
+import { useFlyToCart } from "@/components/animations/add-to-cart-animation";
 import { initials } from "@/lib/utils";
 
 type NavItem = { label: string; url: string };
@@ -42,6 +43,7 @@ export function HeaderClient({
   const { count, setOpen } = useCart();
   const { count: wishlistCount } = useWishlist();
   const { data: session } = useSession();
+  const { registerCartButton } = useFlyToCart();
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -90,13 +92,14 @@ export function HeaderClient({
               </Link>
             </Button>
 
-            <Button variant="ghost" size="icon" className="relative" onClick={() => setOpen(true)} aria-label="Cart">
+            <Button variant="ghost" size="icon" className="relative" onClick={() => setOpen(true)} aria-label="Cart" ref={(el) => registerCartButton(el)}>
               <ShoppingBag className="h-5 w-5" />
               {count > 0 && (
                 <motion.span
                   key={count}
                   initial={{ scale: 0.5 }}
                   animate={{ scale: 1 }}
+                  transition={{ type: "spring", stiffness: 500, damping: 18 }}
                   className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-gradient-to-r from-primary to-accent px-1 text-[10px] font-bold text-white"
                 >
                   {count}

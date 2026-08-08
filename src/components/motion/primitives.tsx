@@ -2,10 +2,22 @@
 
 import { motion, type Variants } from "framer-motion";
 import type { ReactNode } from "react";
+import { useProductAnimation } from "@/hooks/useProductAnimation";
+import {
+  entranceVariants,
+  staggerContainerVariants,
+  staggerItemVariants,
+  hoverLift,
+  hoverTap,
+  scrollRevealVariants,
+  springTransition,
+  timingTransition,
+} from "@/lib/animations/variants";
 
 /**
  * Reusable Framer Motion primitives for page transitions, scroll reveals,
- * staggered lists and hover effects.
+ * staggered lists and hover effects. Every primitive reads the resolved
+ * animation settings (admin-configurable) and honours reduced motion.
  */
 
 export const fadeUp: Variants = {
@@ -49,25 +61,30 @@ export const staggerItem: Variants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } },
 };
 
+type RevealPreset = "a" | "b" | "c" | "d" | "e";
+
 type MotionProps = {
   children: ReactNode;
   className?: string;
   variants?: Variants;
+  preset?: RevealPreset;
   delay?: number;
   whileHover?: unknown;
   whileTap?: unknown;
   viewport?: { once?: boolean; margin?: string };
 };
 
-/** Scroll-reveal wrapper. */
-export function Reveal({ children, className, variants = fadeUp, delay = 0, viewport }: MotionProps) {
+/** Scroll-reveal wrapper — settings-driven fade/slide/scale/3D presets. */
+export function Reveal({ children, className, variants, preset = "a", delay = 0, viewport }: MotionProps) {
+  const { settings, reduced, features } = useProductAnimation();
+  const resolved = variants ?? scrollRevealVariants(settings, preset, { reduced });
   return (
     <motion.div
       className={className}
       initial="hidden"
-      whileInView="visible"
+      whileInView={features.scrollReveal ? "visible" : undefined}
       viewport={viewport ?? { once: true, margin: "-60px" }}
-      variants={variants}
+      variants={resolved}
       transition={{ delay }}
     >
       {children}
@@ -77,16 +94,24 @@ export function Reveal({ children, className, variants = fadeUp, delay = 0, view
 
 /** Staggered list container — children should be <StaggerItem />. */
 export function Stagger({ children, className }: { children: ReactNode; className?: string }) {
+  const { settings, reduced, features } = useProductAnimation();
   return (
-    <motion.div className={className} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-40px" }} variants={staggerContainer}>
+    <motion.div
+      className={className}
+      initial="hidden"
+      whileInView={features.scrollReveal ? "visible" : undefined}
+      viewport={{ once: true, margin: "-40px" }}
+      variants={staggerContainerVariants(settings, { reduced })}
+    >
       {children}
     </motion.div>
   );
 }
 
 export function StaggerItem({ children, className }: { children: ReactNode; className?: string }) {
+  const { settings, reduced } = useProductAnimation();
   return (
-    <motion.div className={className} variants={staggerItem}>
+    <motion.div className={className} variants={staggerItemVariants(settings, { reduced })}>
       {children}
     </motion.div>
   );
@@ -94,12 +119,13 @@ export function StaggerItem({ children, className }: { children: ReactNode; clas
 
 /** Interactive hover/tap wrapper. */
 export function Interactive({ children, className }: { children: ReactNode; className?: string }) {
+  const { settings, reduced, features } = useProductAnimation();
   return (
     <motion.div
       className={className}
-      whileHover={{ y: -6, scale: 1.02 }}
+      whileHover={features.hover ? hoverLift(settings, { reduced }) : undefined}
       whileTap={{ scale: 0.97 }}
-      transition={{ type: "spring", stiffness: 300, damping: 20 }}
+      transition={springTransition(settings, { reduced })}
     >
       {children}
     </motion.div>
@@ -108,12 +134,13 @@ export function Interactive({ children, className }: { children: ReactNode; clas
 
 /** Page transition wrapper. */
 export function PageTransition({ children }: { children: ReactNode }) {
+  const { settings, reduced, features } = useProductAnimation();
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -12 }}
-      transition={{ duration: 0.35, ease: "easeOut" }}
+      initial={features.pageTransitions ? { opacity: 0, y: reduced ? 0 : 12 } : false}
+      animate={features.pageTransitions ? { opacity: 1, y: 0 } : undefined}
+      exit={features.pageTransitions ? { opacity: 0, y: reduced ? 0 : -12 } : undefined}
+      transition={timingTransition(settings, { reduced })}
     >
       {children}
     </motion.div>
@@ -121,3 +148,4 @@ export function PageTransition({ children }: { children: ReactNode }) {
 }
 
 export { motion };
+export { entranceVariants };

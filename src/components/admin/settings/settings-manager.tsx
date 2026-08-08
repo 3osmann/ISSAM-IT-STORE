@@ -16,6 +16,7 @@ import {
   Menu,
   Save,
   Settings as SettingsIcon,
+  Sparkles,
   Store,
   Truck,
   Wrench,
@@ -35,6 +36,8 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { updateSettingsSection, saveMenuItems, updateAnnouncement, deleteAnnouncement, createAnnouncement } from "@/actions/admin";
 import { ImageUpload } from "@/components/admin/settings/image-upload";
+import { ANIMATION_PRESETS, ALL_FEATURE_KEYS, mergeAnimationSettings, DEFAULT_ANIMATION_SETTINGS } from "@/lib/animations/config";
+import type { AnimationPresetId, AnimationFeatureKey, AnimationSettings } from "@/lib/animations/config";
 import { cn } from "@/lib/utils";
 
 type MenuRow = { id: string; label: string; url: string; icon: string | null; location: string; isActive: boolean; sortOrder: number; parentId: string | null };
@@ -49,6 +52,7 @@ type Props = {
 const TABS = [
   { id: "site", label: "Site & SEO", icon: Store },
   { id: "theme", label: "Theme", icon: Brush },
+  { id: "animations", label: "Animations", icon: Sparkles },
   { id: "header", label: "Header & Footer", icon: Building2 },
   { id: "contact", label: "Contact & Social", icon: Mail },
   { id: "shipping", label: "Shipping", icon: Truck },
@@ -81,6 +85,7 @@ export function SettingsManager({ settings, menuItems, announcements }: Props) {
       <div className="min-w-0 flex-1 space-y-6">
         {tab === "site" && <SiteSettings settings={settings} />}
         {tab === "theme" && <ThemeSettings settings={settings} />}
+        {tab === "animations" && <AnimationsSettings settings={settings} />}
         {tab === "header" && <HeaderFooterSettings settings={settings} />}
         {tab === "contact" && <ContactSettings settings={settings} />}
         {tab === "shipping" && <ShippingSettings settings={settings} />}
@@ -149,6 +154,192 @@ function BoolField({ label, value, onChange, full }: { label: string; value: boo
       <Label className="cursor-pointer font-medium">{label}</Label>
       <Switch checked={value} onCheckedChange={onChange} />
     </div>
+  );
+}
+
+const FEATURE_LABELS: Record<AnimationFeatureKey, string> = {
+  entrance: "Card entrance",
+  hover: "Card hover lift & zoom",
+  tilt: "3D tilt",
+  floating: "Featured product float",
+  rotation: "3D rotation (hero/showcase)",
+  addToCart: "Fly-to-cart",
+  wishlist: "Wishlist burst",
+  pageTransitions: "Page transitions",
+  scrollReveal: "Scroll reveal",
+  category: "Category cards",
+  skeleton: "Shimmer skeletons",
+  quickView: "Quick view modal",
+  price: "Animated price counter",
+  gallery: "Gallery transitions",
+  carousel: "Carousels",
+  search: "Search result stagger",
+  filter: "Grid layout animation",
+  lowStock: "Low-stock pulse",
+  flashSale: "Flash-sale badge",
+};
+
+function RangeField({
+  label,
+  value,
+  min,
+  max,
+  step,
+  suffix,
+  onChange,
+  full,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  suffix?: string;
+  onChange: (v: number) => void;
+  full?: boolean;
+}) {
+  return (
+    <div className={cn("space-y-2", full && "sm:col-span-2")}>
+      <div className="flex items-center justify-between">
+        <Label>{label}</Label>
+        <span className="text-xs font-semibold text-primary">
+          {value}
+          {suffix}
+        </span>
+      </div>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="h-2 w-full cursor-pointer appearance-none rounded-full bg-secondary accent-primary"
+      />
+    </div>
+  );
+}
+
+function AnimationsSettings({ settings }: { settings: Record<string, unknown> }) {
+  const initial = mergeAnimationSettings(settings.animations as AnimationSettings | undefined);
+  const [preset, setPreset] = useState<AnimationPresetId>(initial.preset);
+  const [enabled, setEnabled] = useState<Record<AnimationFeatureKey, boolean>>({ ...initial.enabled });
+  const [reducedMotion, setReducedMotion] = useState(initial.reducedMotion);
+  const [nums, setNums] = useState({
+    duration: initial.duration,
+    delay: initial.delay,
+    intensity: initial.intensity,
+    springStiffness: initial.springStiffness,
+    springDamping: initial.springDamping,
+    hoverScale: initial.hoverScale,
+    tiltIntensity: initial.tiltIntensity,
+    floatingIntensity: initial.floatingIntensity,
+    rotationSpeed: initial.rotationSpeed,
+    staggerDelay: initial.staggerDelay,
+  });
+  const { pending, save } = useSave("animations");
+
+  const applyPreset = (id: AnimationPresetId) => {
+    const p = ANIMATION_PRESETS[id].config;
+    setPreset(id);
+    if (p.enabled) setEnabled((prev) => ({ ...prev, ...p.enabled }));
+    setNums((prev) => ({
+      ...prev,
+      ...(p.duration !== undefined && { duration: p.duration }),
+      ...(p.delay !== undefined && { delay: p.delay }),
+      ...(p.intensity !== undefined && { intensity: p.intensity }),
+      ...(p.springStiffness !== undefined && { springStiffness: p.springStiffness }),
+      ...(p.springDamping !== undefined && { springDamping: p.springDamping }),
+      ...(p.hoverScale !== undefined && { hoverScale: p.hoverScale }),
+      ...(p.tiltIntensity !== undefined && { tiltIntensity: p.tiltIntensity }),
+      ...(p.floatingIntensity !== undefined && { floatingIntensity: p.floatingIntensity }),
+      ...(p.rotationSpeed !== undefined && { rotationSpeed: p.rotationSpeed }),
+      ...(p.staggerDelay !== undefined && { staggerDelay: p.staggerDelay }),
+    }));
+  };
+
+  const saveAll = () =>
+    save({
+      preset,
+      enabled,
+      reducedMotion,
+      ...nums,
+    });
+
+  const setNum = (k: keyof typeof nums) => (v: number) => setNums((prev) => ({ ...prev, [k]: v }));
+
+  return (
+    <Card>
+      <CardHeader className="flex-row items-center justify-between space-y-0">
+        <CardTitle className="flex items-center gap-2 font-heading text-base font-bold">
+          <Sparkles className="h-4 w-4 text-primary" /> Animations
+        </CardTitle>
+        <div className="flex items-center gap-2">
+          <Button size="sm" variant="outline" onClick={() => applyPreset("premium")}>
+            Reset to defaults
+          </Button>
+          <Button size="sm" onClick={saveAll} disabled={pending}>
+            {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save
+          </Button>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        {/* Presets */}
+        <div>
+          <p className="mb-2 text-sm font-semibold">Preset</p>
+          <div className="grid gap-2 sm:grid-cols-3">
+            {(Object.keys(ANIMATION_PRESETS) as AnimationPresetId[]).map((id) => {
+              const p = ANIMATION_PRESETS[id];
+              const active = preset === id;
+              return (
+                <button
+                  key={id}
+                  onClick={() => applyPreset(id)}
+                  className={cn(
+                    "rounded-xl border p-3 text-start transition-all",
+                    active ? "border-primary bg-primary/10 shadow-glow" : "hover:border-primary/40"
+                  )}
+                >
+                  <p className="text-sm font-bold capitalize">{p.label}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{p.description}</p>
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Choosing a preset tunes the values and features below. You can still override individual toggles and sliders after.
+          </p>
+        </div>
+
+        {/* Features */}
+        <div>
+          <p className="mb-2 text-sm font-semibold">Features</p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {ALL_FEATURE_KEYS.map((k) => (
+              <BoolField key={k} label={FEATURE_LABELS[k]} value={enabled[k]} onChange={(v) => setEnabled((prev) => ({ ...prev, [k]: v }))} />
+            ))}
+            <BoolField label="Respect reduced-motion preference" value={reducedMotion} onChange={setReducedMotion} />
+          </div>
+        </div>
+
+        {/* Tuning */}
+        <div>
+          <p className="mb-2 text-sm font-semibold">Timing & intensity</p>
+          <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+            <RangeField label="Duration (s)" value={nums.duration} min={0.1} max={1.5} step={0.05} onChange={setNum("duration")} />
+            <RangeField label="Entrance delay (s)" value={nums.delay} min={0} max={0.6} step={0.01} onChange={setNum("delay")} />
+            <RangeField label="Intensity" value={nums.intensity} min={0} max={2} step={0.05} onChange={setNum("intensity")} />
+            <RangeField label="Stagger delay (s)" value={nums.staggerDelay} min={0} max={0.25} step={0.005} onChange={setNum("staggerDelay")} />
+            <RangeField label="Spring stiffness" value={nums.springStiffness} min={80} max={500} step={5} onChange={setNum("springStiffness")} />
+            <RangeField label="Spring damping" value={nums.springDamping} min={8} max={45} step={1} onChange={setNum("springDamping")} />
+            <RangeField label="Hover zoom" value={nums.hoverScale} min={1} max={1.25} step={0.01} onChange={setNum("hoverScale")} />
+            <RangeField label="Tilt (deg)" value={nums.tiltIntensity} min={0} max={12} step={0.5} onChange={setNum("tiltIntensity")} />
+            <RangeField label="Float distance (px)" value={nums.floatingIntensity} min={0} max={20} step={1} onChange={setNum("floatingIntensity")} />
+            <RangeField label="Rotation speed (s/rev)" value={nums.rotationSpeed} min={4} max={30} step={0.5} suffix="s" onChange={setNum("rotationSpeed")} />
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 

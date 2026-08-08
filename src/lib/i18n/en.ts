@@ -98,6 +98,7 @@ const en = {
     availability: "Availability",
     inStockNow: "In Stock",
     preview: "Quick View",
+    flashEndsIn: "Flash deal ends in",
     zoom: "Zoom",
     reviewsAverage: "Based on {count} reviews",
     verifiedPurchase: "Verified Purchase",

@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/button";
 import { getDictionary } from "@/lib/i18n";
 import { resolveLocale } from "@/lib/server";
 
-export default async function NotFound({ searchParams }: { searchParams: Promise<{ locale?: string }> }) {
-  const sp = await searchParams;
+export default async function NotFound({ searchParams }: { searchParams?: Promise<{ locale?: string }> }) {
+  const sp = (await searchParams) ?? {};
   const locale = resolveLocale(sp.locale);
   const t = await getDictionary(locale);
 

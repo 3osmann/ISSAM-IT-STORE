@@ -1,11 +1,16 @@
 import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import { Inter, Sora } from "next/font/google";
+import { MotionConfig } from "framer-motion";
 import { getSettings } from "@/lib/settings";
+import { mergeAnimationSettings, DEFAULT_ANIMATION_SETTINGS } from "@/lib/animations/config";
+import type { AnimationSettings } from "@/lib/animations/config";
 import { getDictionary } from "@/lib/i18n";
 import { resolveLocale } from "@/lib/server";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { ThemeSettingsProvider } from "@/components/providers/theme-settings-provider";
+import { AnimationsProvider } from "@/components/providers/animations-provider";
+import { FlyToCartProvider } from "@/components/animations/add-to-cart-animation";
 import { MaintenanceGate } from "@/components/layout/maintenance-gate";
 import { LocaleProvider } from "@/components/providers/locale-provider";
 import { QueryProvider } from "@/components/providers/query-provider";
@@ -69,6 +74,7 @@ export default async function RootLayout({
   const maintenance = settings.maintenance as { enabled?: boolean; message?: string };
   const maintenanceMessage = maintenance?.message || dict.errors.maintenance;
   const siteName = site.name || APP_NAME;
+  const animations = mergeAnimationSettings(settings.animations as AnimationSettings | undefined);
 
   return (
     <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} suppressHydrationWarning className={inter.variable + " " + sora.variable}>
@@ -83,21 +89,27 @@ export default async function RootLayout({
         <NextAuthProvider>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
             <LocaleProvider locale={locale} dict={dict}>
-              <QueryProvider>
-                <CartProvider>
-                  <WishlistProvider>
-                    <CompareProvider>
-                      <SettingsProvider>
-                        <ThemeSettingsProvider settings={theme} />
-                        <MaintenanceGate enabled={Boolean(maintenance?.enabled)} message={maintenanceMessage} siteName={siteName}>
-                          {children}
-                        </MaintenanceGate>
-                        <Toaster />
-                      </SettingsProvider>
-                    </CompareProvider>
-                  </WishlistProvider>
-                </CartProvider>
-              </QueryProvider>
+              <AnimationsProvider initialSettings={animations} defaults={DEFAULT_ANIMATION_SETTINGS}>
+                <MotionConfig reducedMotion={animations.reducedMotion ? "always" : "never"}>
+                  <QueryProvider>
+                    <CartProvider>
+                      <WishlistProvider>
+                        <CompareProvider>
+                          <FlyToCartProvider>
+                            <SettingsProvider>
+                              <ThemeSettingsProvider settings={theme} />
+                              <MaintenanceGate enabled={Boolean(maintenance?.enabled)} message={maintenanceMessage} siteName={siteName}>
+                                {children}
+                              </MaintenanceGate>
+                              <Toaster />
+                            </SettingsProvider>
+                          </FlyToCartProvider>
+                        </CompareProvider>
+                      </WishlistProvider>
+                    </CartProvider>
+                  </QueryProvider>
+                </MotionConfig>
+              </AnimationsProvider>
             </LocaleProvider>
           </ThemeProvider>
         </NextAuthProvider>

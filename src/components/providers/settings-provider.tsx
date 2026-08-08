@@ -9,6 +9,7 @@ export type PublicSettings = {
   payment?: { cod?: boolean; stripe?: boolean; methods?: string[] };
   social?: { facebook?: string; instagram?: string; twitter?: string; tiktok?: string; youtube?: string };
   contact?: { email?: string; phone?: string; whatsapp?: string; address?: string; mapUrl?: string };
+  store?: { lowStockThreshold?: number; maxCompare?: number; reviewsEnabled?: boolean; autoApproveReviews?: boolean };
 };
 
 const SettingsContext = createContext<{ settings: PublicSettings | null }>({ settings: null });

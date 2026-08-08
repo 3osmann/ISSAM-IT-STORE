@@ -100,6 +100,7 @@ const ar: Dictionary = {
     availability: "التوفر",
     inStockNow: "متوفر",
     preview: "معاينة سريعة",
+    flashEndsIn: "ينتهي العرض السريع",
     zoom: "تكبير",
     reviewsAverage: "بناءً على {count} تقييم",
     verifiedPurchase: "شراء موثق",
