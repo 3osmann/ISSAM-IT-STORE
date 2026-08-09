@@ -35,6 +35,21 @@ export type SiteSettings = {
 
 export type ShippingMethod = { name: string; price: number; eta: string };
 
+export type ServicesMediaItem = {
+  id: string;
+  type: "image" | "video";
+  url: string;
+  title: string;
+  caption?: string;
+  isActive: boolean;
+  sortOrder: number;
+};
+
+export type ServicesMediaSettings = {
+  enabled: boolean;
+  items: ServicesMediaItem[];
+};
+
 const DEFAULT_SETTINGS: Record<string, unknown> = {
   site: {
     name: "ISSAM IT STORE",
@@ -89,6 +104,15 @@ const DEFAULT_SETTINGS: Record<string, unknown> = {
   localization: { locales: ["en", "fr", "ar"], defaultLocale: "en", defaultDirection: "ltr" },
   maintenance: { enabled: false, message: "We'll be right back." },
   store: { lowStockThreshold: 5, maxCompare: 4, reviewsEnabled: true, autoApproveReviews: false },
+  servicesMedia: {
+    enabled: true,
+    items: [
+      { id: "demo-web", type: "image", url: "/examples/web-app.svg", title: "Modern Website", caption: "React · Next.js · Responsive", isActive: true, sortOrder: 0 },
+      { id: "demo-mobile", type: "image", url: "/examples/mobile-app.svg", title: "Mobile App", caption: "Flutter · React Native · iOS & Android", isActive: true, sortOrder: 1 },
+      { id: "demo-ecommerce", type: "image", url: "/examples/ecommerce.svg", title: "E-commerce Store", caption: "Payments · Orders · Inventory", isActive: true, sortOrder: 2 },
+      { id: "demo-video", type: "video", url: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4", title: "App Demo", caption: "Sample video — replace with your own showreel", isActive: true, sortOrder: 3 },
+    ] as ServicesMediaItem[],
+  } satisfies ServicesMediaSettings,
 };
 
 async function readAll(): Promise<Record<string, unknown>> {

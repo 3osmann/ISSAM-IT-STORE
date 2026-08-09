@@ -3,6 +3,7 @@ import type { LucideIcon } from "lucide-react";
 import { getDictionary } from "@/lib/i18n";
 import { resolveLocale } from "@/lib/server";
 import { buildMetadata } from "@/lib/seo";
+import { getSetting, type ServicesMediaItem } from "@/lib/settings";
 import { ProjectRequestForm } from "@/components/store/project-request-form";
 import { Reveal } from "@/components/motion/primitives";
 import type { Dictionary } from "@/lib/i18n";
@@ -22,6 +23,11 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
   const sp = await searchParams;
   const dict: Dictionary = await getDictionary(resolveLocale(sp.locale));
   const d = dict.development;
+
+  const mediaSettings = await getSetting<{ enabled: boolean; items: ServicesMediaItem[] }>("servicesMedia");
+  const portfolioItems = mediaSettings.enabled
+    ? (mediaSettings.items ?? []).filter((m) => m.isActive && m.url).sort((a, b) => a.sortOrder - b.sortOrder)
+    : [];
 
   const services: Service[] = [
     { icon: Globe, title: d.serviceWebTitle, text: d.serviceWebText },
@@ -109,6 +115,50 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
           })}
         </div>
       </section>
+
+      {/* Portfolio / example projects */}
+      {portfolioItems.length > 0 && (
+        <section id="portfolio" className="bg-muted/40 py-16">
+          <div className="container-tight">
+            <Reveal className="mb-10 text-center">
+              <h2 className="font-heading text-3xl font-bold tracking-tight">{d.portfolioTitle}</h2>
+              <p className="mx-auto mt-3 max-w-xl text-sm text-muted-foreground sm:text-base">{d.portfolioSubtitle}</p>
+            </Reveal>
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {portfolioItems.map((m, i) => (
+                <Reveal key={m.id} delay={i * 0.05}>
+                  <figure className="group relative overflow-hidden rounded-2xl border bg-card shadow-soft">
+                    {m.type === "video" ? (
+                      // eslint-disable-next-line jsx-a11y/media-has-caption
+                      <video
+                        src={m.url}
+                        controls
+                        muted
+                        loop
+                        playsInline
+                        preload="metadata"
+                        className="aspect-video w-full bg-black object-cover"
+                      />
+                    ) : (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={m.url}
+                        alt={m.title}
+                        loading="lazy"
+                        className="aspect-video w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    )}
+                    <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-4 pt-12 text-white">
+                      <p className="font-heading font-bold">{m.title}</p>
+                      {m.caption && <p className="mt-0.5 text-xs text-white/75">{m.caption}</p>}
+                    </figcaption>
+                  </figure>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Languages */}
       <section className="bg-muted/40 py-16">

@@ -82,6 +82,8 @@ const en = {
     homeSubtitle: "I'm also a professional developer — I build modern websites, smartphone apps and desktop software in any language, tailored to your business.",
     servicesTitle: "Development Services",
     servicesSubtitle: "Everything you need to bring your idea to life — from concept to launch and beyond.",
+    portfolioTitle: "Recent Projects",
+    portfolioSubtitle: "A look at the kind of work I build — websites, apps and online stores I've shipped for clients.",
     serviceWebTitle: "Website Development",
     serviceWebText: "Business sites, landing pages, blogs and portfolios — fast, responsive and SEO-ready.",
     serviceMobileTitle: "Mobile Apps",

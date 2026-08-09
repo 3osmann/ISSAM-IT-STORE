@@ -84,6 +84,8 @@ const fr: Dictionary = {
     homeSubtitle: "Je suis aussi développeur professionnel — je crée des sites web modernes, des applications pour smartphones et des logiciels de bureau dans n'importe quel langage, adaptés à votre entreprise.",
     servicesTitle: "Services de développement",
     servicesSubtitle: "Tout ce qu'il faut pour concrétiser votre idée — de la conception au lancement.",
+    portfolioTitle: "Projets récents",
+    portfolioSubtitle: "Un aperçu du genre de travaux que je réalise — sites web, applications et boutiques en ligne livrés pour mes clients.",
     serviceWebTitle: "Développement web",
     serviceWebText: "Sites professionnels, landing pages, blogs et portfolios — rapides, responsives et optimisés SEO.",
     serviceMobileTitle: "Applications mobiles",

@@ -26,6 +26,11 @@ import {
   Trash2,
   Eye,
   EyeOff,
+  Code2,
+  Clapperboard,
+  ArrowUp,
+  ArrowDown,
+  ImagePlus,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -36,8 +41,10 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { updateSettingsSection, saveMenuItems, updateAnnouncement, deleteAnnouncement, createAnnouncement } from "@/actions/admin";
 import { ImageUpload } from "@/components/admin/settings/image-upload";
+import { MediaUpload } from "@/components/admin/settings/media-upload";
 import { ANIMATION_PRESETS, ALL_FEATURE_KEYS, mergeAnimationSettings, DEFAULT_ANIMATION_SETTINGS } from "@/lib/animations/config";
 import type { AnimationPresetId, AnimationFeatureKey, AnimationSettings } from "@/lib/animations/config";
+import type { ServicesMediaItem } from "@/lib/settings";
 import { cn } from "@/lib/utils";
 
 type MenuRow = { id: string; label: string; url: string; icon: string | null; location: string; isActive: boolean; sortOrder: number; parentId: string | null };
@@ -53,6 +60,7 @@ const TABS = [
   { id: "site", label: "Site & SEO", icon: Store },
   { id: "theme", label: "Theme", icon: Brush },
   { id: "animations", label: "Animations", icon: Sparkles },
+  { id: "services", label: "Services", icon: Code2 },
   { id: "header", label: "Header & Footer", icon: Building2 },
   { id: "contact", label: "Contact & Social", icon: Mail },
   { id: "shipping", label: "Shipping", icon: Truck },
@@ -86,6 +94,7 @@ export function SettingsManager({ settings, menuItems, announcements }: Props) {
         {tab === "site" && <SiteSettings settings={settings} />}
         {tab === "theme" && <ThemeSettings settings={settings} />}
         {tab === "animations" && <AnimationsSettings settings={settings} />}
+        {tab === "services" && <ServicesMediaSettings settings={settings} />}
         {tab === "header" && <HeaderFooterSettings settings={settings} />}
         {tab === "contact" && <ContactSettings settings={settings} />}
         {tab === "shipping" && <ShippingSettings settings={settings} />}
@@ -337,6 +346,125 @@ function AnimationsSettings({ settings }: { settings: Record<string, unknown> })
             <RangeField label="Float distance (px)" value={nums.floatingIntensity} min={0} max={20} step={1} onChange={setNum("floatingIntensity")} />
             <RangeField label="Rotation speed (s/rev)" value={nums.rotationSpeed} min={4} max={30} step={0.5} suffix="s" onChange={setNum("rotationSpeed")} />
           </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function ServicesMediaSettings({ settings }: { settings: Record<string, unknown> }) {
+  const raw = (settings.servicesMedia ?? {}) as { enabled?: boolean; items?: ServicesMediaItem[] };
+  const savedItems = Array.isArray(raw.items) ? raw.items : [];
+  const [enabled, setEnabled] = useState(Boolean(raw.enabled ?? true));
+  const [items, setItems] = useState<ServicesMediaItem[]>(savedItems.map((i) => ({ ...i })));
+  const { pending, save } = useSave("servicesMedia");
+
+  const update = (id: string, patch: Partial<ServicesMediaItem>) =>
+    setItems((prev) => prev.map((it) => (it.id === id ? { ...it, ...patch } : it)));
+
+  const add = () =>
+    setItems((prev) => [
+      ...prev,
+      { id: crypto.randomUUID(), type: "image", url: "", title: "New project", caption: "", isActive: true, sortOrder: prev.length },
+    ]);
+
+  const remove = (id: string) => setItems((prev) => prev.filter((it) => it.id !== id));
+
+  const move = (index: number, dir: -1 | 1) =>
+    setItems((prev) => {
+      const next = [...prev];
+      const target = index + dir;
+      if (target < 0 || target >= next.length) return prev;
+      [next[index], next[target]] = [next[target], next[index]];
+      return next.map((it, i) => ({ ...it, sortOrder: i }));
+    });
+
+  const saveAll = () => save({ enabled, items });
+
+  return (
+    <Card>
+      <CardHeader className="flex-row items-center justify-between space-y-0">
+        <CardTitle className="flex items-center gap-2 font-heading text-base font-bold">
+          <Code2 className="h-4 w-4 text-primary" /> Services — Example Projects
+        </CardTitle>
+        <Button size="sm" onClick={saveAll} disabled={pending}>
+          {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save
+        </Button>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        <p className="text-sm text-muted-foreground">
+          Manage the example images and videos shown in the “Recent Projects” section of the Services page. Reorder, edit or hide each project.
+        </p>
+        <BoolField label="Show example projects on the Services page" value={enabled} onChange={setEnabled} full />
+
+        <div className="space-y-4">
+          {items.map((item, i) => (
+            <div key={item.id} className="rounded-xl border bg-card p-4 shadow-soft">
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <p className="flex items-center gap-2 text-sm font-bold">
+                  <Code2 className="h-4 w-4 text-primary" /> Project {i + 1}
+                  <Badge variant={item.isActive ? "soft" : "outline"} className="capitalize">
+                    {item.type === "video" ? <Clapperboard className="me-1 h-3 w-3" /> : null}
+                    {item.type}
+                  </Badge>
+                </p>
+                <div className="flex items-center gap-1">
+                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => move(i, -1)} disabled={i === 0} title="Move up">
+                    <ArrowUp className="h-4 w-4" />
+                  </Button>
+                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => move(i, 1)} disabled={i === items.length - 1} title="Move down">
+                    <ArrowDown className="h-4 w-4" />
+                  </Button>
+                  <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => remove(item.id)} title="Delete">
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <TextField label="Title" value={item.title} onChange={(v) => update(item.id, { title: v })} />
+                <TextField label="Caption (optional)" value={item.caption ?? ""} onChange={(v) => update(item.id, { caption: v })} />
+              </div>
+
+              <div className="mt-3 space-y-2">
+                <Label>Type</Label>
+                <div className="flex gap-2">
+                  {(["image", "video"] as const).map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      onClick={() => update(item.id, { type: t })}
+                      className={cn(
+                        "flex flex-1 items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium capitalize transition",
+                        item.type === t ? "border-primary bg-primary/10 text-primary" : "text-muted-foreground hover:border-primary/40"
+                      )}
+                    >
+                      {t === "video" ? <Clapperboard className="h-4 w-4" /> : <ImagePlus className="h-4 w-4" />}
+                      {t}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-3">
+                <MediaUpload
+                  label="Media file"
+                  value={item.url}
+                  onChange={(v) => update(item.id, { url: v })}
+                  accept={item.type}
+                  hint={item.type === "video" ? "MP4 / WebM up to 25MB, or paste a video URL." : "Paste a URL or upload an image (max 3MB)."}
+                />
+              </div>
+
+              <div className="mt-3">
+                <BoolField label="Visible on the page" value={item.isActive} onChange={(v) => update(item.id, { isActive: v })} full />
+              </div>
+            </div>
+          ))}
+
+          <Button variant="outline" size="sm" onClick={add}>
+            <Plus className="h-4 w-4" /> Add project
+          </Button>
         </div>
       </CardContent>
     </Card>
