@@ -8,6 +8,7 @@ import { FlashDealsSection } from "@/components/home/flash-deals-section";
 import { ProductsSection } from "@/components/home/products-section";
 import { BrandsSection } from "@/components/home/brands-section";
 import { ServicesSection } from "@/components/home/services-section";
+import { DevelopmentSection } from "@/components/home/development-section";
 import { TestimonialsSection } from "@/components/home/testimonials-section";
 import { BlogSection } from "@/components/home/blog-section";
 import { InstagramSection } from "@/components/home/instagram-section";
@@ -51,13 +52,14 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     new_arrivals: (s) => <ProductsSection products={homeProducts.newArrivals} title={s.title || undefined} subtitle={s.subtitle || undefined} link="/products?deal=new" key={s.id} />,
     brands: (s) => <BrandsSection brands={brands} title={s.title || undefined} subtitle={s.subtitle || undefined} key={s.id} />,
     services: (s) => <ServicesSection services={(s.data as { services?: unknown[] })?.services as never} key={s.id} />,
+    development: (s) => <DevelopmentSection key={s.id} />,
     testimonials: (s) => <TestimonialsSection testimonials={testimonials} title={s.title || undefined} subtitle={s.subtitle || undefined} key={s.id} />,
     blog: (s) => <BlogSection posts={posts} title={s.title || undefined} subtitle={s.subtitle || undefined} key={s.id} />,
     instagram: (s) => <InstagramSection title={s.title || undefined} subtitle={s.subtitle || undefined} key={s.id} />,
     newsletter: (s) => <NewsletterSection title={s.title || undefined} subtitle={s.subtitle || undefined} key={s.id} />,
   };
 
-  const defaultOrder = ["hero", "categories", "banners", "flash_deals", "featured", "best_sellers", "new_arrivals", "brands", "services", "testimonials", "blog", "instagram", "newsletter"];
+  const defaultOrder = ["hero", "categories", "banners", "flash_deals", "featured", "best_sellers", "new_arrivals", "brands", "development", "services", "testimonials", "blog", "instagram", "newsletter"];
 
   const renderable = sections.length > 0 ? sections : defaultOrder.map((type) => ({ id: type, type, title: null, subtitle: null, data: {}, isActive: true }));
 

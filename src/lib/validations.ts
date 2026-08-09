@@ -102,6 +102,15 @@ export const newsletterSchema = z.object({
   email: z.string().email(),
 });
 
+export const projectRequestSchema = z.object({
+  name: z.string().min(2).max(80),
+  email: z.string().email(),
+  phone: z.string().optional().nullable(),
+  projectType: z.enum(["website", "mobile", "desktop", "ecommerce", "other"]),
+  budget: z.string().optional().nullable(),
+  message: z.string().min(5).max(3000),
+});
+
 export const productSchema = z.object({
   name: z.string().min(2).max(200),
   slug: z.string().min(2).max(250),

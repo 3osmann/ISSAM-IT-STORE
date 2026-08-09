@@ -198,3 +198,17 @@ export function contactNotificationEmail(input: { name: string; email: string; p
   `;
   return { subject: `💬 New message: ${input.subject} — ${APP_NAME}`, html: layout(body, "New Contact Message") };
 }
+
+export function projectRequestNotificationEmail(input: { name: string; email: string; phone?: string | null; projectType: string; budget?: string | null; message: string }): { subject: string; html: string } {
+  const body = `
+    <h2 style="margin:0 0 8px;font-size:20px;">💻 New project request</h2>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:20px 0;font-size:14px;">
+      <tr><td style="color:#64748b;padding:4px 0;">From</td><td style="text-align:right;padding:4px 0;">${input.name} (${input.email})</td></tr>
+      <tr><td style="color:#64748b;padding:4px 0;">Phone / WhatsApp</td><td style="text-align:right;padding:4px 0;">${input.phone || "—"}</td></tr>
+      <tr><td style="color:#64748b;padding:4px 0;">Project type</td><td style="text-align:right;padding:4px 0;">${input.projectType}</td></tr>
+      <tr><td style="color:#64748b;padding:4px 0;">Budget</td><td style="text-align:right;padding:4px 0;">${input.budget || "—"}</td></tr>
+    </table>
+    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:20px;color:#0f172a;line-height:1.6;">${input.message}</div>
+  `;
+  return { subject: `💻 Project request: ${input.projectType} — ${input.name}`, html: layout(body, "Project Request") };
+}

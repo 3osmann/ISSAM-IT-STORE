@@ -301,17 +301,20 @@ async function main() {
     { label: "Flash Deals", url: "/products?deal=flash", location: "header", sortOrder: 4 },
     { label: "Blog", url: "/blog", location: "header", sortOrder: 5 },
     { label: "Contact", url: "/contact", location: "header", sortOrder: 6 },
+    { label: "Development", url: "/services", location: "header", sortOrder: 7 },
     { label: "About Us", url: "/about", location: "footer", sortOrder: 0 },
     { label: "Terms & Conditions", url: "/pages/terms", location: "footer", sortOrder: 1 },
     { label: "Privacy Policy", url: "/pages/privacy", location: "footer", sortOrder: 2 },
     { label: "Returns & Refunds", url: "/pages/returns", location: "footer", sortOrder: 3 },
     { label: "Track Your Order", url: "/order-tracking", location: "footer", sortOrder: 4 },
     { label: "My Account", url: "/account", location: "footer", sortOrder: 5 },
+    { label: "Development Services", url: "/services", location: "footer", sortOrder: 6 },
     { label: "Home", url: "/", location: "mobile", sortOrder: 0 },
     { label: "Products", url: "/products", location: "mobile", sortOrder: 1 },
     { label: "Flash Deals", url: "/products?deal=flash", location: "mobile", sortOrder: 2 },
     { label: "Wishlist", url: "/wishlist", location: "mobile", sortOrder: 3 },
     { label: "Account", url: "/account", location: "mobile", sortOrder: 4 },
+    { label: "Development", url: "/services", location: "mobile", sortOrder: 5 },
   ];
   for (const m of menuItems) {
     await prisma.menuItem.create({ data: m }).catch(() => {});
@@ -328,11 +331,12 @@ async function main() {
     { type: "new_arrivals", title: "New Arrivals", subtitle: "Fresh drops every week", data: {}, sortOrder: 6 },
     { type: "brands", title: "Trusted Brands", subtitle: "Official partners of the world's best brands", data: {}, sortOrder: 7 },
     { type: "services", title: "Services", data: { services: [{ icon: "Truck", title: "Fast Delivery", text: "Same-day & express options" }, { icon: "ShieldCheck", title: "Official Warranty", text: "2 years on all products" }, { icon: "BadgeDollarSign", title: "Cash on Delivery", text: "Pay when it arrives" }, { icon: "Headset", title: "24/7 Support", text: "We're always here to help" }] }, sortOrder: 8 },
-    { type: "testimonials", title: "What Our Customers Say", subtitle: "Real reviews from real customers", data: {}, sortOrder: 9 },
-    { type: "blog", title: "Latest News", subtitle: "Tech insights & store updates", data: {}, sortOrder: 10 },
-    { type: "instagram", title: "Follow Our Journey", subtitle: "@issamitstore on Instagram", data: {}, sortOrder: 11 },
-    { type: "newsletter", title: "Newsletter", subtitle: "Get exclusive deals straight to your inbox", data: {}, sortOrder: 12 },
-    { type: "contact", title: "Get in Touch", subtitle: "We'd love to hear from you", data: {}, sortOrder: 13 },
+    { type: "development", title: "Development", data: {}, sortOrder: 9 },
+    { type: "testimonials", title: "What Our Customers Say", subtitle: "Real reviews from real customers", data: {}, sortOrder: 10 },
+    { type: "blog", title: "Latest News", subtitle: "Tech insights & store updates", data: {}, sortOrder: 11 },
+    { type: "instagram", title: "Follow Our Journey", subtitle: "@issamitstore on Instagram", data: {}, sortOrder: 12 },
+    { type: "newsletter", title: "Newsletter", subtitle: "Get exclusive deals straight to your inbox", data: {}, sortOrder: 13 },
+    { type: "contact", title: "Get in Touch", subtitle: "We'd love to hear from you", data: {}, sortOrder: 14 },
   ];
   for (const s of homepageSections) {
     await prisma.homepageSection.create({ data: { ...s, data: s.data as never } }).catch(() => {});

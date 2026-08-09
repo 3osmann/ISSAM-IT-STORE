@@ -80,6 +80,14 @@ export const whatsappMessages = {
     const lines = items.map((i) => `• ${i.name} (SKU: ${i.sku || "—"}) — only ${i.stock} left`).join("\n");
     return `⚠️ *LOW STOCK ALERT*\n\nThe following products are low on stock:\n\n${lines}\n\nPlease restock soon!`;
   },
+  projectRequest(input: { name: string; email: string; phone?: string | null; projectType: string; budget?: string | null; message: string }): string {
+    return `💻 *NEW PROJECT REQUEST*\n\n` +
+      `From: *${input.name}* (${input.email})\n` +
+      `Phone: ${input.phone || "—"}\n` +
+      `Type: *${input.projectType}*\n` +
+      `Budget: ${input.budget || "—"}\n\n` +
+      `Description:\n${input.message}`;
+  },
 };
 
 /** Safe wrapper to notify the store owner. */
