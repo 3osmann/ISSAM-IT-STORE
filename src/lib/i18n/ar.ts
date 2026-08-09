@@ -86,6 +86,7 @@ const ar: Dictionary = {
     servicesSubtitle: "كل ما تحتاجه لإحياء فكرتك — من الفكرة إلى الإطلاق وما بعده.",
     portfolioTitle: "مشاريع حديثة",
     portfolioSubtitle: "لمحة عن الأعمال التي أطوّرها — مواقع وتطبيقات ومتاجر إلكترونية سلّمتها لعملائي.",
+    portfolioLink: "عرض المشروع",
     serviceWebTitle: "تطوير المواقع",
     serviceWebText: "مواقع شركات، صفحات هبوط، مدونات ومعارض — سريعة ومتجاوبة ومحسّنة لمحركات البحث.",
     serviceMobileTitle: "تطبيقات الهواتف الذكية",

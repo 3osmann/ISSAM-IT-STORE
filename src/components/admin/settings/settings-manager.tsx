@@ -425,6 +425,15 @@ function ServicesMediaSettings({ settings }: { settings: Record<string, unknown>
                 <TextField label="Title" value={item.title} onChange={(v) => update(item.id, { title: v })} />
                 <TextField label="Caption (optional)" value={item.caption ?? ""} onChange={(v) => update(item.id, { caption: v })} />
               </div>
+              <div className="mt-3">
+                <TextField
+                  label="Link (optional)"
+                  value={item.link ?? ""}
+                  onChange={(v) => update(item.id, { link: v })}
+                  placeholder="https://…  or  /projects/pro-car"
+                  full
+                />
+              </div>
 
               <div className="mt-3 space-y-2">
                 <Label>Type</Label>

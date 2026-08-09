@@ -86,6 +86,7 @@ const fr: Dictionary = {
     servicesSubtitle: "Tout ce qu'il faut pour concrétiser votre idée — de la conception au lancement.",
     portfolioTitle: "Projets récents",
     portfolioSubtitle: "Un aperçu du genre de travaux que je réalise — sites web, applications et boutiques en ligne livrés pour mes clients.",
+    portfolioLink: "Voir le projet",
     serviceWebTitle: "Développement web",
     serviceWebText: "Sites professionnels, landing pages, blogs et portfolios — rapides, responsives et optimisés SEO.",
     serviceMobileTitle: "Applications mobiles",

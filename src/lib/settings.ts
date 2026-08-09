@@ -41,6 +41,7 @@ export type ServicesMediaItem = {
   url: string;
   title: string;
   caption?: string;
+  link?: string;
   isActive: boolean;
   sortOrder: number;
 };
@@ -49,6 +50,10 @@ export type ServicesMediaSettings = {
   enabled: boolean;
   items: ServicesMediaItem[];
 };
+
+const PORTFOLIO_URL = "https://portfilio-issam-v2.vercel.app";
+/** Thumbnail for a project shown in the developer portfolio (Next.js image optimizer URL). */
+const portfolioThumb = (file: string) => `${PORTFOLIO_URL}/_next/image?url=%2Fprojects%2Fthumbnail%2F${file}&w=828&q=75`;
 
 const DEFAULT_SETTINGS: Record<string, unknown> = {
   site: {
@@ -107,10 +112,20 @@ const DEFAULT_SETTINGS: Record<string, unknown> = {
   servicesMedia: {
     enabled: true,
     items: [
-      { id: "demo-web", type: "image", url: "/examples/web-app.svg", title: "Modern Website", caption: "React · Next.js · Responsive", isActive: true, sortOrder: 0 },
-      { id: "demo-mobile", type: "image", url: "/examples/mobile-app.svg", title: "Mobile App", caption: "Flutter · React Native · iOS & Android", isActive: true, sortOrder: 1 },
-      { id: "demo-ecommerce", type: "image", url: "/examples/ecommerce.svg", title: "E-commerce Store", caption: "Payments · Orders · Inventory", isActive: true, sortOrder: 2 },
-      { id: "demo-video", type: "video", url: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4", title: "App Demo", caption: "Sample video — replace with your own showreel", isActive: true, sortOrder: 3 },
+      { id: "pf-procar", type: "image", url: portfolioThumb("procar.041c62c696c3941532b5.png"), title: "Pro Car", caption: "WordPress · Payload CMS · Bootstrap", link: `${PORTFOLIO_URL}/projects/pro-car`, isActive: true, sortOrder: 0 },
+      { id: "pf-portfolio-v1", type: "image", url: portfolioThumb("portfilio.png"), title: "Portfolio V1", caption: "Next.js · Payload CMS · Tailwind CSS", link: `${PORTFOLIO_URL}/projects/Portfilio-Issam-V1`, isActive: true, sortOrder: 1 },
+      { id: "pf-portfolio-v2", type: "image", url: portfolioThumb("screen-v2.png"), title: "Portfolio V2", caption: "Next.js · Payload CMS · Tailwind CSS", link: `${PORTFOLIO_URL}/projects/Portfilio-Issam-V2`, isActive: true, sortOrder: 2 },
+      { id: "pf-carthagea", type: "image", url: portfolioThumb("test2.1c13bc2721b6e7065c9e.png"), title: "Carthagea", caption: "Laravel · Payload CMS · Bootstrap CSS", link: `${PORTFOLIO_URL}/projects/carthagea`, isActive: true, sortOrder: 3 },
+      { id: "pf-mti", type: "image", url: portfolioThumb("mti-electronics.webp"), title: "MTI Electronics", caption: "Next.js · Payload CMS · Tailwind CSS", link: `${PORTFOLIO_URL}/projects/mti-electronics`, isActive: true, sortOrder: 4 },
+      { id: "pf-epikcart", type: "image", url: portfolioThumb("epikcart.jpg"), title: "Epikcart", caption: "React · Redux · React i18n", link: `${PORTFOLIO_URL}/projects/epikcart`, isActive: true, sortOrder: 5 },
+      { id: "pf-leadiya", type: "image", url: portfolioThumb("leadiya.1a1b052d9cf1f5ac880d.png"), title: "Leadiya", caption: "Laravel · Payload CMS · Tailwind CSS", link: `${PORTFOLIO_URL}/projects/Leadiya`, isActive: true, sortOrder: 6 },
+      { id: "pf-its", type: "image", url: portfolioThumb("its.7478595d9ecc6cc19e7e.png"), title: "ITS", caption: "Laravel · Payload CMS · Tailwind CSS", link: `${PORTFOLIO_URL}/projects/ITS`, isActive: true, sortOrder: 7 },
+      { id: "pf-resume-roaster", type: "image", url: portfolioThumb("resume-roaster.jpg"), title: "Resume Roaster", caption: "GPT-4 · Next.js · PostgreSQL", link: `${PORTFOLIO_URL}/projects/resume-roaster`, isActive: true, sortOrder: 8 },
+      { id: "pf-brokerlink", type: "image", url: portfolioThumb("brokerlink.268d4d5f63ccb01504ca.png"), title: "Broker Link", caption: "Laravel · Payload CMS · Tailwind CSS", link: `${PORTFOLIO_URL}/projects/Broker-link`, isActive: true, sortOrder: 9 },
+      { id: "pf-real-estate", type: "image", url: portfolioThumb("property-pro.jpg"), title: "Real Estate", caption: "React.js · Redux · Tailwind CSS", link: `${PORTFOLIO_URL}/projects/property-pro`, isActive: true, sortOrder: 10 },
+      { id: "pf-consulting", type: "image", url: portfolioThumb("consulting-finance.jpg"), title: "Consulting Finance", caption: "HTML · CSS & SCSS · JavaScript", link: `${PORTFOLIO_URL}/projects/crenotive`, isActive: true, sortOrder: 11 },
+      { id: "pf-devlinks", type: "image", url: portfolioThumb("devLinks.jpg"), title: "devLinks", caption: "Next.js · Formik · Drag & Drop", link: `${PORTFOLIO_URL}/projects/devLinks`, isActive: true, sortOrder: 12 },
+      { id: "pf-solarmag", type: "image", url: portfolioThumb("solar.5209bb43a749f14ed14a.png"), title: "Solarmag", caption: "Next.js · Formik · Drag & Drop", link: `${PORTFOLIO_URL}/projects/Solarmag`, isActive: true, sortOrder: 13 },
     ] as ServicesMediaItem[],
   } satisfies ServicesMediaSettings,
 };

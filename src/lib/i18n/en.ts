@@ -84,6 +84,7 @@ const en = {
     servicesSubtitle: "Everything you need to bring your idea to life — from concept to launch and beyond.",
     portfolioTitle: "Recent Projects",
     portfolioSubtitle: "A look at the kind of work I build — websites, apps and online stores I've shipped for clients.",
+    portfolioLink: "View project",
     serviceWebTitle: "Website Development",
     serviceWebText: "Business sites, landing pages, blogs and portfolios — fast, responsive and SEO-ready.",
     serviceMobileTitle: "Mobile Apps",

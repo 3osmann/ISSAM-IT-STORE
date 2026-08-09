@@ -1,4 +1,4 @@
-import { Code2, Globe, MonitorSmartphone, Rocket, Search, ShieldCheck, ShoppingCart, Sparkles, Wrench, Smartphone, Laptop, Server, MessageSquare } from "lucide-react";
+import { Code2, Globe, MonitorSmartphone, Rocket, Search, ShieldCheck, ShoppingCart, Sparkles, Wrench, Smartphone, Laptop, Server, MessageSquare, ExternalLink } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { getDictionary } from "@/lib/i18n";
 import { resolveLocale } from "@/lib/server";
@@ -125,8 +125,9 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
               <p className="mx-auto mt-3 max-w-xl text-sm text-muted-foreground sm:text-base">{d.portfolioSubtitle}</p>
             </Reveal>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {portfolioItems.map((m, i) => (
-                <Reveal key={m.id} delay={i * 0.05}>
+              {portfolioItems.map((m, i) => {
+                const isLink = m.type === "image" && Boolean(m.link);
+                const card = (
                   <figure className="group relative overflow-hidden rounded-2xl border bg-card shadow-soft">
                     {m.type === "video" ? (
                       // eslint-disable-next-line jsx-a11y/media-has-caption
@@ -148,13 +149,30 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
                         className="aspect-video w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                     )}
+                    {isLink && (
+                      <span className="pointer-events-none absolute right-3 top-3 inline-flex translate-y-1 items-center gap-1.5 rounded-full bg-black/60 px-3 py-1.5 text-xs font-semibold text-white opacity-0 backdrop-blur transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                        {d.portfolioLink}
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </span>
+                    )}
                     <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-4 pt-12 text-white">
                       <p className="font-heading font-bold">{m.title}</p>
                       {m.caption && <p className="mt-0.5 text-xs text-white/75">{m.caption}</p>}
                     </figcaption>
                   </figure>
-                </Reveal>
-              ))}
+                );
+                return (
+                  <Reveal key={m.id} delay={i * 0.05}>
+                    {isLink ? (
+                      <a href={m.link} target="_blank" rel="noopener noreferrer" aria-label={m.title} className="block">
+                        {card}
+                      </a>
+                    ) : (
+                      card
+                    )}
+                  </Reveal>
+                );
+              })}
             </div>
           </div>
         </section>
