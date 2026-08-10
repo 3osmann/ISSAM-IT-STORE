@@ -126,7 +126,7 @@ function useSave(key: string, onDone?: () => void) {
   return { pending, save };
 }
 
-function Section({ title, icon: Icon, children, onSave, pending }: { title: string; icon: React.ElementType; children: React.ReactNode; onSave: () => void; pending: boolean }) {
+function Section({ title, icon: Icon, children, onSave, pending }: { title: string; icon: React.ComponentType<{ className?: string }>; children: React.ReactNode; onSave: () => void; pending: boolean }) {
   return (
     <Card>
       <CardHeader className="flex-row items-center justify-between space-y-0">

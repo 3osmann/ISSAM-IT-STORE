@@ -6,6 +6,7 @@ import { buildMetadata } from "@/lib/seo";
 import { getSetting, type ServicesMediaItem, type TechStackItem } from "@/lib/settings";
 import { ProjectRequestForm } from "@/components/store/project-request-form";
 import { Reveal } from "@/components/motion/primitives";
+import TechStackSection from "@/components/services/tech-stack-section";
 import type { Dictionary } from "@/lib/i18n";
 
 export async function generateMetadata() {
@@ -217,24 +218,7 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
       {/* Tech stack */}
       {techItems.length > 0 && (
         <section id="tech-stack" className="container-tight py-16">
-          <Reveal className="mb-10 text-center">
-            <h2 className="font-heading text-3xl font-bold tracking-tight">{d.techTitle}</h2>
-            <p className="mx-auto mt-3 max-w-xl text-sm text-muted-foreground sm:text-base">{d.techSubtitle}</p>
-          </Reveal>
-          <Reveal>
-            <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-              {techItems.map((t) => (
-                <div
-                  key={t.id}
-                  className="flex items-center gap-2.5 rounded-2xl border bg-card px-4 py-3 shadow-soft transition-transform hover:-translate-y-1 hover:shadow-xl"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={t.image} alt={t.name} loading="lazy" className="h-8 w-8 object-contain" />
-                  <span className="text-sm font-semibold">{t.name}</span>
-                </div>
-              ))}
-            </div>
-          </Reveal>
+          <TechStackSection items={techItems} title={d.techTitle} subtitle={d.techSubtitle} />
         </section>
       )}
 
