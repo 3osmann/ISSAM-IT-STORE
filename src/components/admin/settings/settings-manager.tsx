@@ -31,6 +31,7 @@ import {
   ArrowUp,
   ArrowDown,
   ImagePlus,
+  Layers,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -44,7 +45,7 @@ import { ImageUpload } from "@/components/admin/settings/image-upload";
 import { MediaUpload } from "@/components/admin/settings/media-upload";
 import { ANIMATION_PRESETS, ALL_FEATURE_KEYS, mergeAnimationSettings, DEFAULT_ANIMATION_SETTINGS } from "@/lib/animations/config";
 import type { AnimationPresetId, AnimationFeatureKey, AnimationSettings } from "@/lib/animations/config";
-import type { ServicesMediaItem } from "@/lib/settings";
+import type { ServicesMediaItem, TechStackItem } from "@/lib/settings";
 import { cn } from "@/lib/utils";
 
 type MenuRow = { id: string; label: string; url: string; icon: string | null; location: string; isActive: boolean; sortOrder: number; parentId: string | null };
@@ -61,6 +62,7 @@ const TABS = [
   { id: "theme", label: "Theme", icon: Brush },
   { id: "animations", label: "Animations", icon: Sparkles },
   { id: "services", label: "Services", icon: Code2 },
+  { id: "techStack", label: "Tech Stack", icon: Layers },
   { id: "header", label: "Header & Footer", icon: Building2 },
   { id: "contact", label: "Contact & Social", icon: Mail },
   { id: "shipping", label: "Shipping", icon: Truck },
@@ -95,6 +97,7 @@ export function SettingsManager({ settings, menuItems, announcements }: Props) {
         {tab === "theme" && <ThemeSettings settings={settings} />}
         {tab === "animations" && <AnimationsSettings settings={settings} />}
         {tab === "services" && <ServicesMediaSettings settings={settings} />}
+        {tab === "techStack" && <TechStackSettings settings={settings} />}
         {tab === "header" && <HeaderFooterSettings settings={settings} />}
         {tab === "contact" && <ContactSettings settings={settings} />}
         {tab === "shipping" && <ShippingSettings settings={settings} />}
@@ -473,6 +476,97 @@ function ServicesMediaSettings({ settings }: { settings: Record<string, unknown>
 
           <Button variant="outline" size="sm" onClick={add}>
             <Plus className="h-4 w-4" /> Add project
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function TechStackSettings({ settings }: { settings: Record<string, unknown> }) {
+  const raw = (settings.techStack ?? {}) as { enabled?: boolean; items?: TechStackItem[] };
+  const savedItems = Array.isArray(raw.items) ? raw.items : [];
+  const [enabled, setEnabled] = useState(Boolean(raw.enabled ?? true));
+  const [items, setItems] = useState<TechStackItem[]>(savedItems.map((i) => ({ ...i })));
+  const { pending, save } = useSave("techStack");
+
+  const update = (id: string, patch: Partial<TechStackItem>) =>
+    setItems((prev) => prev.map((it) => (it.id === id ? { ...it, ...patch } : it)));
+
+  const add = () =>
+    setItems((prev) => [...prev, { id: crypto.randomUUID(), name: "New technology", image: "", isActive: true, sortOrder: prev.length }]);
+
+  const remove = (id: string) => setItems((prev) => prev.filter((it) => it.id !== id));
+
+  const move = (index: number, dir: -1 | 1) =>
+    setItems((prev) => {
+      const next = [...prev];
+      const target = index + dir;
+      if (target < 0 || target >= next.length) return prev;
+      [next[index], next[target]] = [next[target], next[index]];
+      return next.map((it, i) => ({ ...it, sortOrder: i }));
+    });
+
+  const saveAll = () => save({ enabled, items });
+
+  return (
+    <Card>
+      <CardHeader className="flex-row items-center justify-between space-y-0">
+        <CardTitle className="flex items-center gap-2 font-heading text-base font-bold">
+          <Layers className="h-4 w-4 text-primary" /> Tech Stack — Technology Logos
+        </CardTitle>
+        <Button size="sm" onClick={saveAll} disabled={pending}>
+          {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save
+        </Button>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        <p className="text-sm text-muted-foreground">
+          Manage the programming languages and technologies shown on the Services page. Add, edit, reorder, hide or delete each one — and control its logo image.
+        </p>
+        <BoolField label="Show tech stack on the Services page" value={enabled} onChange={setEnabled} full />
+
+        <div className="space-y-4">
+          {items.map((item, i) => (
+            <div key={item.id} className="rounded-xl border bg-card p-4 shadow-soft">
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <p className="flex items-center gap-2 text-sm font-bold">
+                  <Layers className="h-4 w-4 text-primary" /> Technology {i + 1}
+                  <Badge variant={item.isActive ? "soft" : "outline"}>
+                    {item.isActive ? "Visible" : "Hidden"}
+                  </Badge>
+                </p>
+                <div className="flex items-center gap-1">
+                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => move(i, -1)} disabled={i === 0} title="Move up">
+                    <ArrowUp className="h-4 w-4" />
+                  </Button>
+                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => move(i, 1)} disabled={i === items.length - 1} title="Move down">
+                    <ArrowDown className="h-4 w-4" />
+                  </Button>
+                  <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => remove(item.id)} title="Delete">
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <TextField label="Name" value={item.name} onChange={(v) => update(item.id, { name: v })} />
+                <BoolField label="Visible on the page" value={item.isActive} onChange={(v) => update(item.id, { isActive: v })} />
+              </div>
+
+              <div className="mt-3">
+                <MediaUpload
+                  label="Logo image"
+                  value={item.image}
+                  onChange={(v) => update(item.id, { image: v })}
+                  accept="image"
+                  hint="Paste a logo URL or upload an image (max 3MB)."
+                />
+              </div>
+            </div>
+          ))}
+
+          <Button variant="outline" size="sm" onClick={add}>
+            <Plus className="h-4 w-4" /> Add technology
           </Button>
         </div>
       </CardContent>

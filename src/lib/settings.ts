@@ -51,9 +51,24 @@ export type ServicesMediaSettings = {
   items: ServicesMediaItem[];
 };
 
+export type TechStackItem = {
+  id: string;
+  name: string;
+  image: string;
+  isActive: boolean;
+  sortOrder: number;
+};
+
+export type TechStackSettings = {
+  enabled: boolean;
+  items: TechStackItem[];
+};
+
 const PORTFOLIO_URL = "https://portfilio-issam-v2.vercel.app";
 /** Thumbnail for a project shown in the developer portfolio (Next.js image optimizer URL). */
 const portfolioThumb = (file: string) => `${PORTFOLIO_URL}/_next/image?url=%2Fprojects%2Fthumbnail%2F${file}&w=828&q=75`;
+/** Tech logo hosted in the developer portfolio's public folder. */
+const techLogo = (file: string) => `${PORTFOLIO_URL}/logo/${file}`;
 
 const DEFAULT_SETTINGS: Record<string, unknown> = {
   site: {
@@ -128,6 +143,26 @@ const DEFAULT_SETTINGS: Record<string, unknown> = {
       { id: "pf-solarmag", type: "image", url: portfolioThumb("solar.5209bb43a749f14ed14a.png"), title: "Solarmag", caption: "Next.js · Formik · Drag & Drop", link: `${PORTFOLIO_URL}/projects/Solarmag`, isActive: true, sortOrder: 13 },
     ] as ServicesMediaItem[],
   } satisfies ServicesMediaSettings,
+  techStack: {
+    enabled: true,
+    items: [
+      { id: "ts-nextjs", name: "Next.js", image: techLogo("next.png"), isActive: true, sortOrder: 0 },
+      { id: "ts-react", name: "React", image: techLogo("react.png"), isActive: true, sortOrder: 1 },
+      { id: "ts-flutter", name: "Flutter", image: "/tech/flutter.svg", isActive: true, sortOrder: 2 },
+      { id: "ts-php", name: "PHP", image: techLogo("PHP.png"), isActive: true, sortOrder: 3 },
+      { id: "ts-laravel", name: "Laravel", image: techLogo("Laravel.svg.png"), isActive: true, sortOrder: 4 },
+      { id: "ts-java", name: "Java", image: "/tech/java.svg", isActive: true, sortOrder: 5 },
+      { id: "ts-csharp", name: "C#", image: "/tech/csharp.svg", isActive: true, sortOrder: 6 },
+      { id: "ts-neon", name: "Neon DB", image: "/tech/neon.svg", isActive: true, sortOrder: 7 },
+      { id: "ts-prisma", name: "Prisma", image: techLogo("prisma.png"), isActive: true, sortOrder: 8 },
+      { id: "ts-mysql", name: "MySQL", image: techLogo("mysql.svg"), isActive: true, sortOrder: 9 },
+      { id: "ts-sqlserver", name: "SQL Server", image: "/tech/sqlserver.svg", isActive: true, sortOrder: 10 },
+      { id: "ts-mongodb", name: "MongoDB", image: techLogo("mongodb.svg"), isActive: true, sortOrder: 11 },
+      { id: "ts-sybase", name: "Sybase", image: "/tech/sybase.svg", isActive: true, sortOrder: 12 },
+      { id: "ts-ionic", name: "Ionic", image: "/tech/ionic.svg", isActive: true, sortOrder: 13 },
+      { id: "ts-nestjs", name: "NestJS", image: techLogo("nest.svg"), isActive: true, sortOrder: 14 },
+    ] as TechStackItem[],
+  } satisfies TechStackSettings,
 };
 
 async function readAll(): Promise<Record<string, unknown>> {

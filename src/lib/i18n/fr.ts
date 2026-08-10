@@ -106,6 +106,8 @@ const fr: Dictionary = {
     langDesktop: "Bureau : C#, .NET, C++, Java, Electron, Python",
     langBackend: "Backend & données : Node.js, Python, Go, SQL, PostgreSQL, MySQL, MongoDB",
     langOther: "Et bien d'autres — si vous en avez besoin, je peux le créer.",
+    techTitle: "Ma stack technique",
+    techSubtitle: "Les outils et technologies que j'utilise pour créer des logiciels rapides, sécurisés et évolutifs.",
     processTitle: "Comment ça marche",
     processSubtitle: "Un processus simple et transparent, de l'idée au lancement.",
     step1Title: "Contactez-moi",

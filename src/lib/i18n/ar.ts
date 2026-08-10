@@ -106,6 +106,8 @@ const ar: Dictionary = {
     langDesktop: "سطح المكتب: C#, .NET, C++, Java, Electron, Python",
     langBackend: "الخوادم والبيانات: Node.js, Python, Go, SQL, PostgreSQL, MySQL, MongoDB",
     langOther: "والمزيد الكثير — إذا احتجته، يمكنني بناؤه.",
+    techTitle: "مجموعة تقنياتي",
+    techSubtitle: "الأدوات والتقنيات التي أستخدمها لبناء برمجيات سريعة وآمنة وقابلة للتوسع.",
     processTitle: "كيف تعمل العملية؟",
     processSubtitle: "عملية بسيطة وشفافة من الفكرة إلى الإطلاق.",
     step1Title: "تواصل معي",

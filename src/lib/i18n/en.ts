@@ -104,6 +104,8 @@ const en = {
     langDesktop: "Desktop: C#, .NET, C++, Java, Electron, Python",
     langBackend: "Backend & Data: Node.js, Python, Go, SQL, PostgreSQL, MySQL, MongoDB",
     langOther: "And many more — if you need it, I can build it.",
+    techTitle: "My Tech Stack",
+    techSubtitle: "The tools and technologies I use to build fast, secure and scalable software.",
     processTitle: "How It Works",
     processSubtitle: "A simple, transparent process from idea to launch.",
     step1Title: "Contact Me",
