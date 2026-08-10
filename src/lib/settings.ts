@@ -70,6 +70,10 @@ const portfolioThumb = (file: string) => `${PORTFOLIO_URL}/_next/image?url=%2Fpr
 /** Tech logo hosted in the developer portfolio's public folder. */
 const techLogo = (file: string) => `${PORTFOLIO_URL}/logo/${file}`;
 
+const V1_PORTFOLIO_URL = "https://portfilio-issam.vercel.app";
+/** Thumbnail for a project hosted on the legacy V1 portfolio (Next.js image optimizer URL). */
+const v1PortfolioThumb = (file: string) => `${V1_PORTFOLIO_URL}/_next/image?url=%2Fprojects%2F${file}&w=828&q=75`;
+
 const DEFAULT_SETTINGS: Record<string, unknown> = {
   site: {
     name: "ISSAM IT STORE",
@@ -141,6 +145,23 @@ const DEFAULT_SETTINGS: Record<string, unknown> = {
       { id: "pf-consulting", type: "image", url: portfolioThumb("consulting-finance.jpg"), title: "Consulting Finance", caption: "HTML · CSS & SCSS · JavaScript", link: `${PORTFOLIO_URL}/projects/crenotive`, isActive: true, sortOrder: 11 },
       { id: "pf-devlinks", type: "image", url: portfolioThumb("devLinks.jpg"), title: "devLinks", caption: "Next.js · Formik · Drag & Drop", link: `${PORTFOLIO_URL}/projects/devLinks`, isActive: true, sortOrder: 12 },
       { id: "pf-solarmag", type: "image", url: portfolioThumb("solar.5209bb43a749f14ed14a.png"), title: "Solarmag", caption: "Next.js · Formik · Drag & Drop", link: `${PORTFOLIO_URL}/projects/Solarmag`, isActive: true, sortOrder: 13 },
+      { id: "pf-jmm-erp", type: "image", url: v1PortfolioThumb("erp.png"), title: "JMM ERP", caption: "ReactJS · .NET · GraphQL · Ant Design · TailwindCSS", isActive: true, sortOrder: 14 },
+      { id: "pf-absco", type: "image", url: v1PortfolioThumb("absco.png"), title: "ABSCO", caption: "ReactJS · Ant Design · TailwindCSS", link: "https://absco.sa/", isActive: true, sortOrder: 15 },
+      { id: "pf-jmm-tech", type: "image", url: v1PortfolioThumb("jmm.png"), title: "JMM Technologies", caption: "ReactJS · .NET · REST APIs · Ant Design · TailwindCSS", link: "https://jmm.ltd/", isActive: true, sortOrder: 16 },
+      { id: "pf-alsn", type: "image", url: v1PortfolioThumb("alsn.png"), title: "ALSN", caption: "ReactJS · .NET · REST APIs · Ant Design · TailwindCSS", isActive: true, sortOrder: 17 },
+      { id: "pf-firmsanad", type: "image", url: v1PortfolioThumb("firmsanad.png"), title: "FirmSanad", caption: "ReactJS · .NET · REST APIs · Ant Design · TailwindCSS", isActive: true, sortOrder: 18 },
+      { id: "pf-fateh", type: "image", url: v1PortfolioThumb("fateh.png"), title: "Fateh Al Mustaqbil", caption: "ReactJS · .NET · REST APIs · Ant Design · TailwindCSS", link: "https://fatehtour.com/", isActive: true, sortOrder: 19 },
+      { id: "pf-tojjar", type: "image", url: v1PortfolioThumb("tojjar.png"), title: "Tojjar", caption: "Next.js · Laravel · REST APIs · Ant Design · TailwindCSS", isActive: true, sortOrder: 20 },
+      { id: "pf-otawix", type: "image", url: v1PortfolioThumb("otawix.png"), title: "Otawix", caption: "Next.js · Node.js · REST APIs · MUI · TailwindCSS", isActive: true, sortOrder: 21 },
+      { id: "pf-spatay", type: "image", url: v1PortfolioThumb("spatay.png"), title: "Spatay", caption: "ReactJS · Node.js · REST APIs · Ant Design · TailwindCSS", link: "https://spatay.com/", isActive: true, sortOrder: 22 },
+      { id: "pf-culyte", type: "image", url: v1PortfolioThumb("culyte.png"), title: "Culyte", caption: "ReactJS · Node.js · Ant Design · TailwindCSS", link: "https://culyte.com", isActive: true, sortOrder: 23 },
+      { id: "pf-kidyz", type: "image", url: v1PortfolioThumb("kids.png"), title: "Kidyz", caption: "CodeIgniter · Bootstrap · MySQL · CSS", isActive: true, sortOrder: 24 },
+      { id: "pf-sarvari", type: "image", url: v1PortfolioThumb("sarvari.png"), title: "Sarvari", caption: "WordPress · Bootstrap · MySQL · CSS", link: "https://sarvari-fw.com/", isActive: true, sortOrder: 25 },
+      { id: "pf-assetrise", type: "image", url: v1PortfolioThumb("asset.png"), title: "Asset Rise Properties", caption: "WordPress · Bootstrap · MySQL · CSS", link: "https://assetriseproperties.ae/", isActive: true, sortOrder: 26 },
+      { id: "pf-abbm", type: "image", url: v1PortfolioThumb("abbm.png"), title: "ABBM London", caption: "WordPress · Bootstrap · MySQL · CSS", isActive: true, sortOrder: 27 },
+      { id: "pf-depan", type: "image", url: v1PortfolioThumb("info.png"), title: "Depan Info", caption: "Laravel · Bootstrap · MySQL · CSS", isActive: true, sortOrder: 28 },
+      { id: "pf-lasa9ni", type: "image", url: v1PortfolioThumb("lasa9ni.png"), title: "Lasa9ni", caption: "WordPress · Bootstrap · MySQL · CSS", isActive: true, sortOrder: 29 },
+      { id: "pf-labasni", type: "image", url: v1PortfolioThumb("labasni.png"), title: "Labasni", caption: "WordPress · Bootstrap · MySQL · CSS", link: "https://www.labasni.com/", isActive: true, sortOrder: 30 },
     ] as ServicesMediaItem[],
   } satisfies ServicesMediaSettings,
   techStack: {
